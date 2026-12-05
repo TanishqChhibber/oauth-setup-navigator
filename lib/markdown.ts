@@ -32,7 +32,7 @@ export function guideToMarkdown(guide: Guide, shareUrl?: string): string {
   L.push("| Path | Difficulty | Your effort | Waiting on provider |", "|---|---|---|---|");
   guide.paths.forEach((p) =>
     L.push(
-      `| ${p.name} | ${p.difficulty}/5 (${DIFFICULTY_RUBRIC[p.difficulty].label}) | ${p.effort.label} ${ev(p.effort.evidence)} | ${p.wait.label} ${ev(p.wait.evidence)} |`,
+      `| ${p.name} | ${guide.partial ? "Not assessed" : `${p.difficulty}/5 (${DIFFICULTY_RUBRIC[p.difficulty].label})`} | ${p.effort.label} ${ev(p.effort.evidence)} | ${p.wait.label} ${ev(p.wait.evidence)} |`,
     ),
   );
 

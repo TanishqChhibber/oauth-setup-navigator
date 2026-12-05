@@ -16,8 +16,14 @@ export function GuideCard({ guide }: { guide: Guide }) {
       </div>
       <p className="mt-2 line-clamp-2 text-sm text-muted">{guide.summary.oneLiner}</p>
       <div className="mt-4 flex items-center gap-2 text-xs text-muted">
-        <DifficultyMeter value={guide.summary.overallDifficulty} />
-        <span>{guide.summary.overallDifficulty}/5</span>
+        {guide.partial ? (
+          <span>Difficulty not assessed (partial guide)</span>
+        ) : (
+          <>
+            <DifficultyMeter value={guide.summary.overallDifficulty} />
+            <span>{guide.summary.overallDifficulty}/5</span>
+          </>
+        )}
         <span className="truncate">· {path.name}</span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">

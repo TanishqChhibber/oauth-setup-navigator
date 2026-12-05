@@ -116,6 +116,8 @@ const GuideBaseSchema = z.object({
   lastChecked: z.string().min(1), // ISO date
   // Whether research found a public OAuth flow. Absent = "found" (hand-written guides).
   oauthStatus: z.enum(["found", "not_found", "unclear"]).optional(),
+  // True when drafting failed and the guide is raw research findings: difficulty is a placeholder.
+  partial: z.boolean().optional(),
   generatedBy: z.enum(["human", "agent"]),
   verified: z.boolean(), // true only for hand-verified seed guides
   summary: z.object({

@@ -61,6 +61,22 @@ export function applyManagedAuth(guide: Guide, ...candidates: (string | undefine
   const dirId = ensure(directory.sources.directory);
   const tradeId = ensure(directory.sources.tradeoffs);
 
+  if (g.oauthStatus && g.oauthStatus !== "found" && lookup.status !== "listed") {
+    // No OAuth flow at all: "do you need your own OAuth app" doesn't apply.
+    g.needOwnApp = {
+      managedAuthLikely: "unknown",
+      reasonsYouNeedYourOwn: [
+        "No public OAuth flow was found for this app, so there may be no OAuth app to register at all (it likely uses API keys).",
+      ],
+      evidence: {
+        status: "inferred",
+        sourceIds: [dirId],
+        note: `Composio's managed-auth directory only covers toolkits that support OAuth, and this app isn't in it (checked ${directory.accessedAt}).`,
+      },
+    };
+    return g;
+  }
+
   if (lookup.status === "listed") {
     const shown = lookup.matches.length > 4 ? `${lookup.matches.slice(0, 4).join(", ")} and ${lookup.matches.length - 4} more` : lookup.matches.join(", ");
     g.needOwnApp = {

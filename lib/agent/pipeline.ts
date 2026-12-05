@@ -5,6 +5,7 @@ import { UsageTracker } from "./client";
 import { draft } from "./draft";
 import { factcheck } from "./factcheck";
 import { normalize } from "./normalize";
+import { buildPartialGuide } from "./partial";
 import { probe } from "./probe";
 import { research, type ResearchResult } from "./research";
 import { saveGeneratedGuide } from "./store";
@@ -44,11 +45,16 @@ export async function runPipeline(rawQuery: string, opts: PipelineOptions = {}):
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
   const today = new Date().toISOString().slice(0, 10);
   let label = rawQuery;
+  // Kept outside the try so a failure after research can still produce a partial guide.
+  let slug: string | null = null;
+  let researched: ResearchResult["notes"] | null = null;
+  let probed: ProbeResult | null = null;
 
   try {
     // 1. Normalize (+ 7-day cache)
     const n = await normalize(rawQuery, { force: opts.force, slug: opts.slug });
     label = n.slug;
+    slug = n.slug;
     if (n.cached) {
       emit({ stage: "cached", status: "done", message: `Using a guide generated on ${n.cached.lastChecked}`, slug: n.slug });
       return { kind: "guide", guide: n.cached, outcome: outcomeOf(n.cached), cached: true };
@@ -65,6 +71,7 @@ export async function runPipeline(rawQuery: string, opts: PipelineOptions = {}):
     // 2. Research
     const r: ResearchResult = await research(n.query, { emit, usage, signal, today });
     const { notes } = r;
+    researched = notes;
 
     if (!notes.appIdentified || (notes.facts.length === 0 && notes.oauthStatus !== "found")) {
       const message = notes.appIdentified
@@ -84,6 +91,7 @@ export async function runPipeline(rawQuery: string, opts: PipelineOptions = {}):
     if (probeUrl) {
       emit({ stage: "probe", status: "running", message: `Requesting ${probeUrl} (no login)` });
       probeResult = await probe(probeUrl, notes.canonicalName || rawQuery, signal);
+      probed = probeResult;
       emit({ stage: "probe", status: "done", message: probeResult.summary, data: probeResult });
     } else {
       emit({ stage: "probe", status: "done", message: "Skipped: no app-registration URL found in research" });
@@ -102,17 +110,29 @@ export async function runPipeline(rawQuery: string, opts: PipelineOptions = {}):
 
     // 5. Fact-check
     emit({ stage: "factcheck", status: "running", message: "Checking sourced claims against their quotes" });
-    const fc = await factcheck({ guide: d.guide, facts: d.facts, usage, signal });
-    emit({
-      stage: "factcheck",
-      status: "done",
-      message: `${fc.checked} claims checked · ${fc.downgraded} downgraded · confidence ${fc.guide.summary.confidence}`,
-      data: { checked: fc.checked, downgraded: fc.downgraded, partial: fc.partial, officialShare: fc.officialShare },
-    });
+    let checkedGuide: Guide;
+    try {
+      const fc = await factcheck({ guide: d.guide, facts: d.facts, usage, signal });
+      checkedGuide = fc.guide;
+      emit({
+        stage: "factcheck",
+        status: "done",
+        message: `${fc.checked} claims checked · ${fc.downgraded} downgraded · confidence ${fc.guide.summary.confidence}`,
+        data: { checked: fc.checked, downgraded: fc.downgraded, partial: fc.partial, officialShare: fc.officialShare },
+      });
+    } catch (e) {
+      if (signal.aborted && !timeout.aborted) throw e; // client went away
+      // Keep the draft, but say plainly that its claims weren't checked.
+      console.warn(`[agent] ${label} fact-check failed: ${(e as Error).message}`);
+      checkedGuide = structuredClone(d.guide);
+      checkedGuide.summary.confidence = "low";
+      checkedGuide.unknowns.unshift("The fact-check step didn't run, so sourced claims weren't re-checked against their quotes.");
+      emit({ stage: "factcheck", status: "done", message: "Fact-check didn't complete: guide marked low confidence" });
+    }
 
     // "Do you need your own app?" comes from Composio's managed-auth directory, not the model.
     // Applied after fact-check: the checker only sees research quotes, not the directory.
-    const guide = applyManagedAuth(fc.guide, notes.canonicalName, rawQuery);
+    const guide = applyManagedAuth(checkedGuide, notes.canonicalName, rawQuery);
     emit({
       stage: "factcheck",
       status: "progress",
@@ -132,6 +152,22 @@ export async function runPipeline(rawQuery: string, opts: PipelineOptions = {}):
   } catch (e) {
     const message = describeError(e, timeout.aborted, timeoutMs);
     console.error(`[agent] ${label} failed: ${message}`);
+
+    // Research finished but a later stage failed: show what we found instead of a blank error.
+    const clientGone = signal.aborted && !timeout.aborted;
+    if (researched && slug && !clientGone) {
+      const partial = buildPartialGuide({ slug, query: rawQuery, today, notes: researched, probe: probed, reason: message });
+      if (partial) {
+        const guide = applyManagedAuth(partial, researched.canonicalName, rawQuery);
+        try {
+          if (opts.save !== false) await saveGeneratedGuide(guide);
+          emit({ stage: "done", status: "done", message: "Partial guide ready (drafting failed)", slug: guide.slug, outcome: "low_confidence" });
+          return { kind: "guide", guide, outcome: "low_confidence", cached: false };
+        } catch {
+          // fall through to the error
+        }
+      }
+    }
     emit({ stage: "error", status: "error", message });
     return { kind: "error", message };
   } finally {

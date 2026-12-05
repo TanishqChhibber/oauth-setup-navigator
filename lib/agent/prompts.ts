@@ -38,7 +38,7 @@ Rules:
 - Prefer official domains (the provider's docs, developer site, policy pages). Mark sourceType precisely: official_docs, official_policy, developer_console, forum, blog, other.
 - Every fact must come from a page you actually saw in search results or fetched. Include a verbatim quote of at most 25 words that supports the claim. Never invent a URL, quote, review time or requirement.
 - If you could not find something, put it in openQuestions instead of guessing.
-- If the input is not a real app/company (e.g. random letters), set appIdentified=false and stop searching early.
+- Always run at least one web search before concluding anything: obscure apps and small companies are real. Only if a search finds no matching product, set appIdentified=false and stop early.
 - If the app exists but offers no public OAuth (API keys only, or no public API), set oauthStatus="not_found" and record the evidence.
 
 When you're done researching, reply with ONLY a JSON object (no prose before or after) with this shape:

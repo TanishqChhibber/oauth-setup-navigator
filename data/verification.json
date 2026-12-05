@@ -1,0 +1,82 @@
+{
+  "_howToEdit": "Fill every \"TODO: fill after testing\" after you do the step yourself. verdict is one of: correct, wrong, missed, partially, pending. Screenshots go in public/verification/ and are listed by path, e.g. \"/verification/github-new-oauth-app.png\". Entries still marked TODO are shown as Pending on the page, never as results.",
+  "lastUpdated": "2026-12-05",
+  "summary": "TODO: fill after testing (2–3 sentences: what you tested, the headline of what the agent got right and wrong).",
+
+  "agentRuns": [
+    { "slug": "github", "app": "GitHub", "seconds": 82, "costUsd": 0.61, "searches": 5, "pagesRead": 1, "claimsChecked": 22, "downgraded": 1, "confidence": "high", "note": "Run before the cost optimizations. An earlier run failed to read any pages because the model fetched URLs from memory; the prompt now makes it search first." },
+    { "slug": "calendly", "app": "Calendly", "seconds": 71, "costUsd": 0.57, "searches": 4, "pagesRead": 4, "claimsChecked": 18, "downgraded": 0, "confidence": "high", "note": "Live run through the /generate page's API, before the cost optimizations." },
+    { "slug": "slack", "app": "Slack", "seconds": 75, "costUsd": 0.51, "searches": 4, "pagesRead": 3, "claimsChecked": 25, "downgraded": 2, "confidence": "high", "note": "Reading less of each page and fewer fetches barely changed cost: re-reading search results was the real cost." },
+    { "slug": "google", "app": "Google (Gmail / Workspace)", "seconds": 84, "costUsd": 0.24, "searches": 5, "pagesRead": 5, "claimsChecked": 21, "downgraded": 0, "confidence": "high", "note": "First run with prompt caching and dynamic filtering: cost halved." },
+    { "slug": "linkedin", "app": "LinkedIn", "seconds": 79, "costUsd": 0.23, "searches": 4, "pagesRead": 3, "claimsChecked": 13, "downgraded": 1, "confidence": "medium", "note": "Probe couldn't tell whether the portal needs a login (HTTP 200, no redirect), and reported it as inconclusive." }
+  ],
+
+  "handTests": [
+    {
+      "app": "GitHub",
+      "slug": "github",
+      "date": "TODO: fill after testing",
+      "whatIDid": "TODO: fill after testing (e.g. created an OAuth app under Settings > Developer settings, set the callback URL, generated a secret, ran the authorize flow)",
+      "observed": "TODO: fill after testing",
+      "agentHelped": "TODO: fill after testing (what an agent, e.g. a browser agent, could do here, and where you had to take over)",
+      "screenshots": []
+    },
+    {
+      "app": "Slack",
+      "slug": "slack",
+      "date": "TODO: fill after testing",
+      "whatIDid": "TODO: fill after testing",
+      "observed": "TODO: fill after testing",
+      "agentHelped": "TODO: fill after testing",
+      "screenshots": []
+    },
+    {
+      "app": "Google (Gmail / Workspace)",
+      "slug": "google",
+      "date": "TODO: fill after testing",
+      "whatIDid": "TODO: fill after testing (e.g. created a Cloud project, configured Branding/Audience/Data Access, created a Web client, added a test user)",
+      "observed": "TODO: fill after testing",
+      "agentHelped": "TODO: fill after testing",
+      "screenshots": []
+    },
+    {
+      "app": "LinkedIn",
+      "slug": "linkedin",
+      "date": "TODO: fill after testing",
+      "whatIDid": "TODO: fill after testing",
+      "observed": "TODO: fill after testing",
+      "agentHelped": "TODO: fill after testing",
+      "screenshots": []
+    }
+  ],
+
+  "comparisons": [
+    { "app": "GitHub", "slug": "github", "claim": "Registration form fields", "agentSaid": "Fill in Application name, Homepage URL and a single Authorization callback URL.", "howToCheck": "Open Settings > Developer settings > OAuth apps > New OAuth App.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "GitHub", "slug": "github", "claim": "Review / waiting time", "agentSaid": "No GitHub review for OAuth apps; the only wait is each organization owner's approval.", "howToCheck": "Register an app and use it immediately; try authorizing against an org with access restrictions.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "GitHub", "slug": "github", "claim": "Sensitivity of the repo scope", "agentSaid": "Marked repo as \"basic\" (broad but not gated by GitHub review).", "howToCheck": "Request repo in an authorize URL and see whether anything beyond the consent screen appears.", "reality": "TODO: fill after testing", "verdict": "pending" },
+
+    { "app": "Slack", "slug": "slack", "claim": "Unlisted public distribution", "agentSaid": "Activating Public Distribution needs no Slack review once the checks pass (HTTPS redirect URLs, no hard-coded info).", "howToCheck": "Manage Distribution > Share Your App with Other Workspaces: see which checks are listed and whether the button activates.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "Slack", "slug": "slack", "claim": "Where client ID/secret live", "agentSaid": "Client ID and Client Secret are on the app's Basic Information page.", "howToCheck": "Create an app from scratch and open Basic Information.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "Slack", "slug": "slack", "claim": "Marketplace prerequisites", "agentSaid": "Needs 10+ active workspace installs before submitting; review up to 10 business days preliminary, up to 10 weeks functional.", "howToCheck": "Read the Marketplace submission page in the app dashboard (don't submit).", "reality": "TODO: fill after testing", "verdict": "pending" },
+
+    { "app": "Google", "slug": "google", "claim": "Testing-mode limits", "agentSaid": "Testing status allows up to 100 test users, and authorizations expire after 7 days.", "howToCheck": "Google Auth platform > Audience page text; authorize a test user and note the refresh token lifetime notice.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "Google", "slug": "google", "claim": "gmail.send sensitivity", "agentSaid": "Marked \"unknown\": it couldn't find gmail.send's classification.", "howToCheck": "Data Access > Add or Remove Scopes: the scope list shows sensitive/restricted labels.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "Google", "slug": "google", "claim": "Paths offered", "agentSaid": "Two paths: Testing, and Public with sensitive/restricted scopes. No separate path for public apps using only basic (non-sensitive) scopes.", "howToCheck": "Check whether publishing with only openid/email/profile needs brand verification only.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "Google", "slug": "google", "claim": "Console navigation", "agentSaid": "Consent screen lives under Google Auth platform > Branding / Audience / Data Access; clients under Clients > Create Client > Web application.", "howToCheck": "Walk through the console.", "reality": "TODO: fill after testing", "verdict": "pending" },
+
+    { "app": "LinkedIn", "slug": "linkedin", "claim": "Company Page requirement", "agentSaid": "The app form may need a LinkedIn Company Page, privacy policy URL and logo (unconfirmed, from third-party sources).", "howToCheck": "Start Create app at linkedin.com/developers/apps and see which fields are required.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "LinkedIn", "slug": "linkedin", "claim": "Self-serve products", "agentSaid": "Sign In with LinkedIn using OpenID Connect and Share on LinkedIn are reportedly self-serve (auto-approved).", "howToCheck": "Products tab: request both and see whether they're granted instantly.", "reality": "TODO: fill after testing", "verdict": "pending" },
+    { "app": "LinkedIn", "slug": "linkedin", "claim": "Developer portal login", "agentSaid": "Probe inconclusive: the portal returned HTTP 200 without a login redirect.", "howToCheck": "Open the portal in a private window.", "reality": "TODO: fill after testing", "verdict": "pending" }
+  ],
+
+  "corrections": [],
+
+  "couldNotVerify": [
+    { "item": "Real Google sensitive/restricted-scope verification turnaround", "why": "Needs a real submission with a verified domain, a production app and a demo video, then weeks of waiting. Times in the guide come from Google's docs and labeled anecdotal reports." },
+    { "item": "Google CASA security assessment cost and duration", "why": "Requires engaging a Google-approved assessor; out of scope for a take-home without a real product." },
+    { "item": "Slack Marketplace review", "why": "Requires 10+ active workspace installs before you can even submit." },
+    { "item": "LinkedIn Marketing Developer Platform approval", "why": "Requires an established business and use case; a personal test account can't qualify." },
+    { "item": "GitHub Marketplace listing approval", "why": "Paid listings need publisher verification and 200+ users." },
+    { "item": "Composio managed-auth coverage over time", "why": "Taken from Composio's directory page (no last-updated date) on 2026-12-05; it may change." }
+  ]
+}

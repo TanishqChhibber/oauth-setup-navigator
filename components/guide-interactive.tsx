@@ -38,7 +38,7 @@ export function GuideInteractive({ guide, afterSummary }: { guide: Guide; afterS
                 }`}
               >
                 {p.name}
-                <DifficultyMeter value={p.difficulty} />
+                {!guide.partial && <DifficultyMeter value={p.difficulty} />}
               </button>
             );
           })}
@@ -80,13 +80,19 @@ function SummaryCard({ guide, path }: { guide: Guide; path: Path }) {
       <p className="border-b border-border px-5 py-4 text-[15px]">{guide.summary.oneLiner}</p>
       <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <Stat label="Difficulty" hint={`For the “${path.name}” path`}>
-          <div className="flex items-center gap-2">
-            <DifficultyMeter value={path.difficulty} size="lg" />
-            <span className="text-lg font-semibold">{path.difficulty}/5</span>
-          </div>
-          <Link href="/methodology#difficulty" className="mt-1 block text-xs text-muted hover:underline" title={rubric.description}>
-            {rubric.label}: {rubric.description}
-          </Link>
+          {guide.partial ? (
+            <span className="text-lg font-semibold text-muted">Not assessed</span>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <DifficultyMeter value={path.difficulty} size="lg" />
+                <span className="text-lg font-semibold">{path.difficulty}/5</span>
+              </div>
+              <Link href="/methodology#difficulty" className="mt-1 block text-xs text-muted hover:underline" title={rubric.description}>
+                {rubric.label}: {rubric.description}
+              </Link>
+            </>
+          )}
         </Stat>
         <Stat label="Your effort" hint="Hours of active work">
           <div className="flex flex-wrap items-center gap-2">
