@@ -1,0 +1,551 @@
+{
+  "slug": "slack",
+  "appName": "Slack",
+  "website": "https://slack.com",
+  "developerPortalUrl": "https://api.slack.com/apps",
+  "category": "Team chat",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "human",
+  "verified": false,
+  "summary": {
+    "oneLiner": "Create a Slack app in the app dashboard for instant, self-serve OAuth v2; unlisted public distribution needs no Slack review, while Marketplace listing needs 10+ active installs, a demo video and a multi-week review.",
+    "overallDifficulty": 2,
+    "confidence": "high"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s12",
+        "s13"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (Slack), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A Slack account and a development workspace (a free workspace appears sufficient, not officially confirmed)",
+    "A public HTTPS redirect URL on your backend",
+    "A place to store the client ID and client secret securely",
+    "A privacy policy and support/contact details (needed for Marketplace; likely useful for public distribution)"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Testing / development workspace only",
+      "whenToChoose": "Prototyping, or an internal app used only in your own workspace.",
+      "difficulty": 1,
+      "effort": {
+        "label": "15–30 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1",
+            "s3"
+          ],
+          "note": "Estimate based on the short quickstart: create the app, add scopes and redirect URL."
+        }
+      },
+      "wait": {
+        "label": "None",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "Apps are created and installed in the development workspace without Slack review. Fact-check: the cited source didn't support this (The quotes say unlisted distribution involves no review and suits pilots, but the claim's 'Waiting on provider ... None' wording is not supported by any quote.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "sign-in",
+          "title": "Sign in and open Your Apps",
+          "detail": "Go to https://api.slack.com/apps and sign in to your Slack account. The page requires login.",
+          "owner": "human",
+          "estTime": "2 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s11",
+              "s1"
+            ],
+            "note": "Probe returned the page with login required. Fact-check: only partly supported by the source (The HTTP 200 probe and the Quickstart support that apps are created in the dashboard, but nothing quoted says the page requires login.)."
+          }
+        },
+        {
+          "id": "create-app",
+          "title": "Create a new app in the Slack app dashboard",
+          "detail": "Click **Create New App**, choose **From scratch** (or **From a manifest**), enter an App Name, pick your development workspace and click **Create App**. Newer docs also offer a **Pick features** option.",
+          "owner": "human",
+          "agentHelp": "Can draft an app manifest (JSON/YAML) with scopes and redirect URLs for you to paste.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s2"
+            ],
+            "note": "Fact-check: only partly supported by the source (The Quickstart supports the Create New App flow, but the 'Pick features' option is only in one quote and the rest of the steps are the source's own paraphrase.)."
+          }
+        },
+        {
+          "id": "redirect-scopes",
+          "title": "Add redirect URL and scopes under OAuth & Permissions",
+          "detail": "In **OAuth & Permissions**, add your HTTPS Redirect URL (e.g. `https://yourapp.com/oauth/slack/callback`) and the bot/user scopes you need. Bot scopes go in `scope`, user scopes in `user_scope`. Redirect URIs must use HTTPS and the runtime `redirect_uri` must match or be a subdirectory of a configured one.",
+          "owner": "human",
+          "agentHelp": "Can recommend a minimal scope list and validate the redirect URL format.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3"
+            ]
+          }
+        },
+        {
+          "id": "copy-creds",
+          "title": "Copy the client ID and client secret",
+          "detail": "Take the Client ID and Client Secret from the app's **Basic Information** / App Management page and store them in your secret manager. Your integration uses https://slack.com/oauth/v2/authorize and oauth.v2.access; the auth code expires after ten minutes.",
+          "owner": "human",
+          "agentHelp": "Can generate the authorize URL and code-exchange code once you provide the client ID.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3"
+            ],
+            "note": "The client ID is on the App Management page; the secret's exact UI location is inferred. Fact-check: only partly supported by the source (Quotes support the authorize/token endpoints and the ten-minute code, but do not explicitly say to copy the client ID and secret from Basic Information.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-unlisted",
+      "name": "Public distribution, unlisted (no Marketplace)",
+      "whenToChoose": "Letting other workspaces install your app for pilots or early customers without Slack review. Slack recommends Marketplace approval for commercial distribution.",
+      "difficulty": 2,
+      "effort": {
+        "label": "1–2 hours",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s10"
+          ],
+          "note": "Based on a third-party blog describing four checks before the button activates."
+        }
+      },
+      "wait": {
+        "label": "None",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "Unlisted distributed apps are not reviewed. Fact-check: the cited source didn't support this (The quotes support unlisted distribution having no Slack review, but the 'Waiting on provider ... None' wording is not supported.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "prep-checks",
+          "title": "Pass the public distribution checks",
+          "detail": "Make sure redirect URLs use HTTPS and remove hard-coded information. A third-party blog says four checks must pass before the button turns active.",
+          "owner": "human",
+          "agentHelp": "Can audit your config and code for hard-coded secrets or tokens.",
+          "estTime": "30–60 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s10"
+            ],
+            "note": "Blog only; not confirmed in official docs. Fact-check: only partly supported by the source (Only the blog quote supports the four-check claim, and it is third-party; the hard-coded information and HTTPS checks are only loosely tied to the quote.)."
+          }
+        },
+        {
+          "id": "activate",
+          "title": "Activate Public Distribution",
+          "detail": "In the app dashboard go to **Manage Distribution** > **Share Your App with Other Workspaces** > **Activate Public Distribution**.",
+          "owner": "human",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s4"
+            ]
+          }
+        },
+        {
+          "id": "post-install",
+          "title": "Plan for rate limits",
+          "detail": "Commercially distributed apps not approved for the Marketplace have conversations.history and conversations.replies limited to Tier 1 (1 request per minute, max 15 objects). Existing installations are subject to this from March 3, 2026.",
+          "owner": "agent",
+          "agentHelp": "Can design your sync/ingestion code around these limits.",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s8",
+              "s9"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-marketplace",
+      "name": "Slack Marketplace listing",
+      "whenToChoose": "Commercial distribution, needing full rate limits and a listing in the directory.",
+      "difficulty": 4,
+      "effort": {
+        "label": "1–3 days",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s6",
+            "s7"
+          ],
+          "note": "Estimated from required demo video, test credentials, listing and policy compliance."
+        }
+      },
+      "wait": {
+        "label": "Preliminary review up to 10 business days; functional review up to 10 weeks (new) or 6 weeks (resubmission)",
+        "evidence": {
+          "status": "sourced",
+          "sourceIds": [
+            "s6"
+          ],
+          "note": "Docs say times can vary with volume. Fact-check: only partly supported by the source (The quotes support the 10 weeks and 6 weeks functional review times, but the 10 business day preliminary review is only in a paraphrase, not a quote.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "ten-installs",
+          "title": "Reach 10+ active workspace installs",
+          "detail": "Your app needs to be installed on 10 or more active workspaces (used in the past 28 days) before you can submit. Public distribution must be activated first.",
+          "owner": "human",
+          "estTime": "Varies",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s6",
+              "s5"
+            ],
+            "note": "Fact-check: only partly supported by the source (The 10-workspace requirement is supported, but the public-distribution prerequisite comes from s5 and is not tied to the 28-day window in the quote.)."
+          }
+        },
+        {
+          "id": "scope-audit",
+          "title": "Audit scopes against Marketplace rules",
+          "detail": "Remove legacy/restricted or extensive-access scopes such as identity.*, admin.*, search:read, workflow.steps:execute and triggers:*. Admin scopes are unlikely to be approved for non-partners, and search:read.* is for select partners only.",
+          "owner": "agent",
+          "agentHelp": "Can compare your scope list to the guidelines and draft justifications.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s6",
+              "s7"
+            ],
+            "note": "Fact-check: only partly supported by the source (Quotes support the restricted scopes and the partner-only status of search:read, but the claim that admin scopes are unlikely to be approved is a paraphrase.)."
+          }
+        },
+        {
+          "id": "assets",
+          "title": "Prepare listing materials, test account and demo video",
+          "detail": "Record a short video showing install, OAuth, setup, end-to-end functionality and uninstall. Provide test credentials and a way for reviewers to install the app themselves, since they can't access Slack workspaces. Agree to the Marketplace Agreement, Security Review and Brand Guidelines.",
+          "owner": "human",
+          "agentHelp": "Can draft the listing copy, privacy policy, scope justifications and a demo script.",
+          "estTime": "4–8 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s6",
+              "s5"
+            ],
+            "note": "Fact-check: only partly supported by the source (The demo video, reviewer access and agreement terms are supported, but the 'Record a short video' and 'test credentials' details go beyond the exact quotes.)."
+          }
+        },
+        {
+          "id": "submit",
+          "title": "Submit the app for Marketplace review",
+          "detail": "Submit from the app dashboard and respond to reviewer feedback. After publication the live configuration is locked; changing scopes or redirect URIs requires resubmission.",
+          "owner": "human",
+          "agentHelp": "Can help draft replies to reviewer feedback.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s5",
+              "s6"
+            ],
+            "note": "Fact-check: only partly supported by the source (Locked live configuration and resubmission are supported, but nothing quoted describes submitting from the dashboard or responding to feedback.)."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "HTTPS redirect URL",
+      "appliesTo": [
+        "testing",
+        "public-unlisted",
+        "public-marketplace"
+      ],
+      "detail": "Redirect URIs must use HTTPS; runtime redirect_uri must match or be a subdirectory of a configured Redirect URL.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ]
+      }
+    },
+    {
+      "name": "10+ active workspace installs",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "Installed on 10 or more active workspaces (used within the past 28 days) to submit.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6"
+        ]
+      }
+    },
+    {
+      "name": "Demo video and test credentials",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "Short video demo of install, OAuth flow, setup, functionality and uninstall; test account credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6"
+        ]
+      }
+    },
+    {
+      "name": "Marketplace Agreement, Security Review and Brand Guidelines",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "Must agree to these terms for listing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s5"
+        ]
+      }
+    },
+    {
+      "name": "Partner program approval (for certain scopes)",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "Admin scopes are unlikely to be approved for non-partners; the Data Access API and search:read.* scopes are only for select partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s7"
+        ]
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "Bot scopes (`scope`) and user scopes (`user_scope`)",
+      "sensitivity": "basic",
+      "note": "Scopes are additive on a token and can't be removed without revoking it. Optional scopes can be set in the manifest (bot_optional, user_optional). Sign in with Slack scopes need a separate OAuth flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ]
+      }
+    },
+    {
+      "scope": "admin.*, identity.*, search:read, workflow.steps:execute, triggers:*",
+      "sensitivity": "restricted",
+      "note": "Marketplace review rejects legacy/restricted or extensive-access scopes; admin scopes unlikely for non-partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6",
+          "s7"
+        ]
+      }
+    },
+    {
+      "scope": "search:read.public / .private / .mpim / .im / .files (Data Access API)",
+      "sensitivity": "restricted",
+      "note": "Only available to select partners.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s7"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Non-Marketplace distributed apps get Tier 1 limits on conversations.history/replies (1 req/min, 15 objects)",
+      "howToHandle": "Pursue Marketplace approval, or design around the limits (events, narrower reads).",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s8",
+          "s9"
+        ],
+        "note": "Fact-check: only partly supported by the source (Tier 1 limits are supported, but the alternatives of designing around the limits or using events are the writer's suggestion, not in the quotes.)."
+      }
+    },
+    {
+      "issue": "Marketplace unsuitable app types (e.g. using Slack data to train LLMs, financial transactions, Sign in with Slack-only apps)",
+      "howToHandle": "Check your use case against the Marketplace guidelines before investing in a submission.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s7"
+        ]
+      }
+    },
+    {
+      "issue": "Marketplace submission blocked until 10 active installs",
+      "howToHandle": "Use unlisted public distribution for pilots to gather installs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6",
+          "s4"
+        ],
+        "note": "Fact-check: only partly supported by the source (The 10-install submission block is supported, but using unlisted distribution to gather installs is a reasonable inference and not stated by the quotes.)."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Draft an app manifest with scopes and redirect URLs",
+    "Recommend minimal scopes and audit them against Marketplace rules",
+    "Generate the authorize URL and oauth.v2.access exchange code",
+    "Audit config and code for hard-coded values and rate-limit handling",
+    "Draft listing copy, privacy policy, scope justifications and demo script"
+  ],
+  "youMustDo": [
+    "Sign in to Slack and create the app in the dashboard",
+    "Copy and store the client ID and secret",
+    "Activate Public Distribution",
+    "Record the demo video and provide test credentials",
+    "Agree to Marketplace terms and submit for review"
+  ],
+  "unknowns": [
+    "Full scopes reference and per-scope restrictions for non-partner apps not reviewed",
+    "Whether http://localhost redirect URLs are accepted; wildcard redirects not documented",
+    "No official statement found on business/identity verification for unlisted distribution",
+    "Pricing or paid-plan requirements not officially confirmed",
+    "Exact current Marketplace submission checklist and the four public-distribution checks are only blog-sourced",
+    "Scopes and access path for AI-agent use cases (Real-time Search / Data Access API) not covered",
+    "Whether token rotation is mandatory and general Web API tier limits were not checked"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://api.slack.com/quickstart",
+      "title": "Slack API Quickstart",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "title": "Creating an app from app settings",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "title": "Installing via OAuth authorization code flow",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://docs.slack.dev/app-management/distribution/",
+      "title": "App lifecycle & distribution",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://api.slack.com/slack-marketplace/using",
+      "title": "Distributing your app in the Slack Marketplace",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "title": "Slack Marketplace review process",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://api.slack.com/slack-marketplace/guidelines",
+      "title": "Slack Marketplace app guidelines and requirements",
+      "type": "official_policy",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/",
+      "title": "Rate limit changes for non-Marketplace apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s9",
+      "url": "https://api.slack.com/methods/conversations.history",
+      "title": "conversations.history method",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s10",
+      "url": "https://slack.green/en/blog/slack-marketplace-requirements",
+      "title": "Slack Marketplace Requirements: 10 Installs, HTTPS, Listing",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s11",
+      "url": "https://api.slack.com/apps",
+      "title": "Automated probe of api.slack.com (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s12",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s13",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

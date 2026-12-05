@@ -1,0 +1,629 @@
+{
+  "slug": "github",
+  "appName": "GitHub",
+  "website": "https://github.com",
+  "developerPortalUrl": "https://github.com/settings/developers",
+  "category": "Code hosting / developer platform",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "agent",
+  "verified": false,
+  "summary": {
+    "oneLiner": "GitHub OAuth apps are self-serve and instant with no central review; the real gate is per-organization approval by org owners, and GitHub recommends GitHub Apps for new builds.",
+    "overallDifficulty": 1,
+    "confidence": "high"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s20",
+        "s21"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (GitHub), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A GitHub account (personal, or organization admin access if the app should be org-owned)",
+    "A callback URL for your integration (one per OAuth app)",
+    "A homepage URL for the app",
+    "A secure place to store the client secret"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Testing / personal development",
+      "whenToChoose": "Use while building and testing, or for a dev environment. Register a separate OAuth app per environment because each app has a single callback URL.",
+      "difficulty": 1,
+      "effort": {
+        "label": "10–15 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1",
+            "s2"
+          ],
+          "note": "Estimated from the short registration form (name, homepage, description, callback URL)."
+        }
+      },
+      "wait": {
+        "label": "None",
+        "evidence": {
+          "status": "unknown",
+          "sourceIds": [
+            "s1",
+            "s3"
+          ],
+          "note": "Docs describe registering the app directly, with no approval step mentioned. Fact-check: the cited source didn't support this (This is a placeholder statement about waiting on a provider, and no cited quote addresses it.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "testing-login",
+          "title": "Sign in to GitHub and open Developer settings",
+          "detail": "Sign in at https://github.com/login. Go to **Settings > Developer settings > OAuth apps** (https://github.com/settings/developers). The creation URL https://github.com/settings/applications/new redirects to the login page when you are signed out.",
+          "owner": "human",
+          "agentHelp": "Agent can give the exact URLs and menu path.",
+          "estTime": "2 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s19"
+            ],
+            "note": "Docs give the settings path, and the probe confirmed the creation page requires login. Fact-check: only partly supported by the source (The login redirect probe and the registration path are supported, but the exact URLs are not quoted.)."
+          }
+        },
+        {
+          "id": "testing-register",
+          "title": "Register a new OAuth app",
+          "detail": "Click **New OAuth App** (or **Register a new application** if this is your first app). Fill in **Application name**, **Homepage URL**, optional **Application description** and **Authorization callback URL**. Callback URL must be a single URL; OAuth apps do not support multiple callback URLs. Optionally tick **Enable Device Flow** if needed. Click **Register application**. Personal accounts or orgs can own up to 100 OAuth apps.",
+          "owner": "human",
+          "agentHelp": "Agent can draft the app name, description and callback URL values and check them for typos.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "note": "Form fields, button label and the 100-app limit come from the docs."
+          }
+        },
+        {
+          "id": "testing-secret",
+          "title": "Generate and store the client secret",
+          "detail": "On the app page, copy the **Client ID** and generate a **client secret**. Store the secret securely and never commit it. Client secrets are required to exchange codes for tokens unless you use the device flow.",
+          "owner": "human",
+          "agentHelp": "Agent can set up env var names and secret-management config without seeing the secret.",
+          "estTime": "3 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s7"
+            ],
+            "note": "Docs say client secrets are required unless using the device flow. The exact UI label for generating the secret was not in the research. Fact-check: only partly supported by the source (The quote supports that client secrets are required unless the device flow is used, but not the copy-and-store steps.)."
+          }
+        },
+        {
+          "id": "testing-config",
+          "title": "Configure redirect URI and scopes in your integration",
+          "detail": "Pass `scope` in the authorize request; with no scope the app gets read-only access to public information. Redirect URL must exactly match the callback URL unless wildcard matching is enabled. Loopback redirects (127.0.0.1 or ::1) may use any port. Use PKCE (S256 only); the implicit grant is not supported.",
+          "owner": "agent",
+          "agentHelp": "Agent can generate the authorize URL and PKCE code, and check the callback URL matches.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s4",
+              "s5",
+              "s6"
+            ],
+            "note": "Redirect, PKCE and scope behavior come from the authorizing docs and scope references. Fact-check: only partly supported by the source (Most points are backed by the quotes, but the PKCE S256-only claim rests only on a supports note, not a quote.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-basic",
+      "name": "Public use (end users and organizations)",
+      "whenToChoose": "Use when any GitHub user should be able to connect your app. No GitHub review is needed, but orgs with OAuth app restrictions require an owner to approve the app.",
+      "difficulty": 2,
+      "effort": {
+        "label": "30–60 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s8",
+            "s9"
+          ],
+          "note": "Registration is the same as testing; extra time is for the privacy policy, branding and approval guidance for org users."
+        }
+      },
+      "wait": {
+        "label": "Unknown — depends on each org owner's approval; no GitHub review",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s8",
+            "s9",
+            "s10"
+          ],
+          "note": "Approval is by individual org owners, so timing depends on them; no GitHub turnaround was found."
+        }
+      },
+      "steps": [
+        {
+          "id": "public-register",
+          "title": "Register the production OAuth app",
+          "detail": "Create a separate OAuth app for production with the production **Authorization callback URL**, a real **Homepage URL** and a clear name and description. No GitHub review is required for public use.",
+          "owner": "human",
+          "agentHelp": "Agent can draft the description and a privacy policy page.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s8"
+            ],
+            "note": "Registration is direct; docs describe the per-organization gate rather than a central review. Separate dev/prod apps is a blog recommendation (s18). Fact-check: only partly supported by the source (The quotes show org-level gating only, which implies but does not state that no GitHub review is needed.)."
+          }
+        },
+        {
+          "id": "public-minimal-scopes",
+          "title": "Request only the scopes you need",
+          "detail": "Broad scopes such as `repo` grant full read/write to public and private repositories. Organizations may ban apps that over-request, so request the minimum.",
+          "owner": "agent",
+          "agentHelp": "Agent can map your features to the smallest scope set and draft explanations for users.",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s6",
+              "s7"
+            ],
+            "note": "Scope descriptions and best-practice guidance are in the docs. Fact-check: only partly supported by the source (The scope description and best-practice quote support it, but the claim that orgs may ban over-requesting apps is not directly quoted.)."
+          }
+        },
+        {
+          "id": "public-org-approval",
+          "title": "Have org owners approve your app where needed",
+          "detail": "With OAuth app access restrictions on (default for new organizations), members must request approval and unapproved apps cannot access private org resources via the API. Org owners approve at **Org Settings > Third-party Access > OAuth app policy > Review > Grant access**. Approval is per organization, not per repository.",
+          "owner": "human",
+          "agentHelp": "Agent can draft a request message and short instructions for org owners.",
+          "estTime": "5 min of your time per org, plus owner response time",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s8",
+              "s9",
+              "s10"
+            ],
+            "note": "Approval flow and defaults are described in the org docs. Fact-check: only partly supported by the source (The default restrictions, the approval path and the per-org (not per-repo) approval are supported, but the Review > Grant access steps are not fully quoted.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "marketplace",
+      "name": "GitHub Marketplace listing (optional)",
+      "whenToChoose": "Use only if you want a Marketplace listing, or to sell paid plans or display the marketplace badge. Not needed for basic OAuth use.",
+      "difficulty": 4,
+      "effort": {
+        "label": "Several hours to days",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s12",
+            "s13",
+            "s15"
+          ],
+          "note": "Estimated from the listing, publisher verification and policy requirements."
+        }
+      },
+      "wait": {
+        "label": "Unknown — no official turnaround found",
+        "evidence": {
+          "status": "unknown",
+          "note": "No review times were found for listing or publisher verification."
+        }
+      },
+      "steps": [
+        {
+          "id": "mp-draft",
+          "title": "Meet listing requirements and draft the listing",
+          "detail": "Provide a privacy policy link, support link or email, publisher contact info, a relevant description and a pricing plan. The app must offer value beyond authentication. The listing is saved as a draft until submitted for approval, and the option appears only if any user or org can install the app. For paid plans, OAuth apps should have at least 200 users.",
+          "owner": "human",
+          "agentHelp": "Agent can draft the listing copy and privacy policy.",
+          "estTime": "2–4 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s13",
+              "s14",
+              "s15"
+            ],
+            "note": "Requirements come from the listing docs."
+          }
+        },
+        {
+          "id": "mp-verify",
+          "title": "Complete publisher verification (for paid plans or badge)",
+          "detail": "Under **Developer settings > Publisher Verification**, the organization confirms a contact route, 2FA enabled and a verified domain. Only org-owned apps can sell.",
+          "owner": "human",
+          "agentHelp": "Agent can explain how to verify the domain by DNS.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s11",
+              "s12"
+            ],
+            "note": "Publisher verification requirements and where it applies are in the docs. The DNS method is not in the research. Fact-check: only partly supported by the source (Publisher verification for paid plans is supported, but the 2FA, domain and Developer settings details are only in the supports note.)."
+          }
+        },
+        {
+          "id": "mp-submit",
+          "title": "Submit the listing for approval",
+          "detail": "Submit the draft for GitHub's approval and respond to any feedback.",
+          "owner": "human",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s15"
+            ],
+            "note": "The docs say the listing stays in draft until submitted for approval."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Homepage URL and callback URL",
+      "appliesTo": [
+        "testing",
+        "public-basic"
+      ],
+      "detail": "The registration form requires an application name, homepage URL and a single authorization callback URL.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "Form fields listed in the docs."
+      }
+    },
+    {
+      "name": "Organization owner approval",
+      "appliesTo": [
+        "public-basic"
+      ],
+      "detail": "Orgs with OAuth app access restrictions require an owner to approve the app before it can access private org resources.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "note": "Org-level policy described in the docs."
+      }
+    },
+    {
+      "name": "Privacy policy URL",
+      "appliesTo": [
+        "marketplace"
+      ],
+      "detail": "Required for a Marketplace listing, along with support contact and publisher info.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s13"
+        ],
+        "note": "Listed in the listing requirements. Fact-check: only partly supported by the source (The privacy policy requirement appears only in the supports note, not in the quote.)."
+      }
+    },
+    {
+      "name": "Publisher verification (2FA, verified domain, contact)",
+      "appliesTo": [
+        "marketplace"
+      ],
+      "detail": "Required for Marketplace paid plans and the badge, not for basic OAuth use.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s11",
+          "s12"
+        ],
+        "note": "Docs tie verification to paid plans and the badge."
+      }
+    },
+    {
+      "name": "Minimum user count for paid listings",
+      "appliesTo": [
+        "marketplace"
+      ],
+      "detail": "OAuth apps should have at least 200 users for paid Marketplace listings.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s14"
+        ],
+        "note": "Stated in the listing requirements."
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "(no scope)",
+      "sensitivity": "basic",
+      "note": "Read-only access to public information, including user profile, repository info and gists.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6"
+        ],
+        "note": "Scope docs describe default access."
+      }
+    },
+    {
+      "scope": "repo",
+      "sensitivity": "basic",
+      "note": "Broad full read/write access to public and private repositories, but GitHub does not gate it behind review. Orgs may distrust or ban apps requesting it.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6",
+          "s7"
+        ],
+        "note": "Scope description and best-practice guidance; no formal restricted label was found. Fact-check: only partly supported by the source (The quotes support the broad repo access, but the claims about no review gate and orgs banning apps rely on supports notes.)."
+      }
+    },
+    {
+      "scope": "admin:org, admin:public_key, security_events, write:repo_hook",
+      "sensitivity": "basic",
+      "note": "Powerful scopes listed in the docs but not formally classified or gated by GitHub. Request only if necessary.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s6",
+          "s7"
+        ],
+        "note": "Scopes are listed; the lack of a restricted classification is inferred from the absence of any review process in the docs."
+      }
+    },
+    {
+      "scope": "offline_access",
+      "sensitivity": "basic",
+      "note": "Requesting it enables expiring tokens (8-hour access, refresh token expiring after 6 months unused) for that sign-in.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s4"
+        ],
+        "note": "Described in the authorizing docs."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "GitHub recommends GitHub Apps over OAuth apps; OAuth apps act only on behalf of a user and have lower, non-scaling rate limits (5,000 requests/hour per OAuth app and user).",
+      "howToHandle": "Consider a GitHub App if you need fine-grained permissions, multiple callback URLs or higher limits. This guide covers the OAuth app route.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1",
+          "s16",
+          "s17"
+        ],
+        "note": "Differences are described in the docs. Fact-check: only partly supported by the source (The quotes support the rate limits and the user-only behavior, but the GitHub-recommends-Apps and fine-grained-permissions parts are not directly quoted.)."
+      }
+    },
+    {
+      "issue": "Only one callback URL per OAuth app.",
+      "howToHandle": "Create separate OAuth apps for dev, staging and production.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s18"
+        ],
+        "note": "Official docs confirm there are no multiple callback URLs; the blog describes the dev/prod practice. Fact-check: only partly supported by the source (The single callback URL is supported, but creating separate apps per environment is advice from a blog.)."
+      }
+    },
+    {
+      "issue": "Organization users may be blocked until an owner approves your app.",
+      "howToHandle": "Give org users instructions and a request message; owners approve at Org Settings > Third-party Access > OAuth app policy.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s8",
+          "s9"
+        ],
+        "note": "Default restrictions and the approval path are documented."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Draft app name, description and homepage and privacy policy copy",
+    "Generate the authorize URL, PKCE values and redirect URI config",
+    "Pick the minimal scope set and explain it to users",
+    "Draft org-owner approval request messages",
+    "Draft Marketplace listing copy if you pursue it"
+  ],
+  "youMustDo": [
+    "Sign in to GitHub and register the OAuth app",
+    "Generate and securely store the client secret",
+    "Create separate apps per environment",
+    "Coordinate org owner approvals for end users' organizations",
+    "Complete publisher verification and submit the listing if you want Marketplace"
+  ],
+  "unknowns": [
+    "Whether https is required for non-loopback callback URLs was not found",
+    "Whether any scopes need extra approval was not found; no central review located",
+    "No review turnaround times for Marketplace or publisher verification were found",
+    "No explicit statement that OAuth app registration is free was found",
+    "Privileged OAuth apps and secondary rate limits were not researched",
+    "GitHub Apps route was not covered in detail"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "Creating an OAuth app - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://docs.github.com/en/enterprise-server@3.21/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "Creating an OAuth app - GitHub Enterprise Server 3.21 Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://github.com/github/docs/blob/main/content/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app.md",
+      "title": "github/docs creating-an-oauth-app.md",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "title": "Authorizing OAuth apps - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps",
+      "title": "Building OAuth apps - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://docs.github.com/en/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "title": "Scopes for OAuth apps - GitHub Enterprise Cloud Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app",
+      "title": "Best practices for creating an OAuth app - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "title": "About OAuth app access restrictions - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization",
+      "title": "Approving OAuth apps for your organization",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s10",
+      "url": "https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/limiting-oauth-app-and-github-app-access-requests",
+      "title": "Limiting OAuth app and GitHub App access requests and installations - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s11",
+      "url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/about-github-marketplace-for-apps",
+      "title": "About GitHub Marketplace for apps - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s12",
+      "url": "https://github.com/github/docs/blob/main/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md",
+      "title": "Applying for publisher verification for your organization (github/docs)",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s13",
+      "url": "https://github.com/github/docs/blob/main/content/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app.md",
+      "title": "Requirements for listing an app (github/docs)",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s14",
+      "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app",
+      "title": "Requirements for listing an app - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s15",
+      "url": "https://docs.github.com/en/enterprise-cloud@latest/apps/github-marketplace/listing-an-app-on-github-marketplace/drafting-a-listing-for-your-app",
+      "title": "Drafting a listing for your app - GitHub Enterprise Cloud Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s16",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "title": "Rate limits for the REST API - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s17",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s18",
+      "url": "https://oneuptime.com/blog/post/2026-01-24-fix-invalid-redirect-uri-oauth2/view",
+      "title": "How to Fix 'Invalid Redirect URI' OAuth2 Errors",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s19",
+      "url": "https://github.com/settings/applications/new",
+      "title": "Automated probe of github.com (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s20",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s21",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

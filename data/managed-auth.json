@@ -1,0 +1,585 @@
+{
+  "_comment": "Composio toolkits with Composio-managed OAuth, transcribed from the directory. Re-check before relying on it; the page has no last-updated date.",
+  "accessedAt": "2026-12-05",
+  "sources": {
+    "directory": {
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs"
+    },
+    "tradeoffs": {
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs"
+    }
+  },
+  "facts": {
+    "production": "A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows.",
+    "notListedRule": "The directory covers only toolkits that support OAuth. If a toolkit's managed schemes don't include OAuth, you register your own OAuth app and supply its client ID and secret."
+  },
+  "reasonsYouNeedYourOwn": [
+    "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+    "You need scopes beyond what Composio's managed app is set up to request.",
+    "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+    "You need faster polling triggers.",
+    "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+  ],
+  "toolkits": [
+    {
+      "name": "Aircall",
+      "toolkit": "AIRCALL"
+    },
+    {
+      "name": "Airtable",
+      "toolkit": "AIRTABLE"
+    },
+    {
+      "name": "Apaleo",
+      "toolkit": "APALEO"
+    },
+    {
+      "name": "Asana",
+      "toolkit": "ASANA"
+    },
+    {
+      "name": "Attio",
+      "toolkit": "ATTIO"
+    },
+    {
+      "name": "Basecamp",
+      "toolkit": "BASECAMP"
+    },
+    {
+      "name": "Bitbucket",
+      "toolkit": "BITBUCKET"
+    },
+    {
+      "name": "Blackbaud",
+      "toolkit": "BLACKBAUD"
+    },
+    {
+      "name": "Boldsign",
+      "toolkit": "BOLDSIGN"
+    },
+    {
+      "name": "Box",
+      "toolkit": "BOX"
+    },
+    {
+      "name": "Cal",
+      "toolkit": "CAL"
+    },
+    {
+      "name": "Calendly",
+      "toolkit": "CALENDLY"
+    },
+    {
+      "name": "Canva",
+      "toolkit": "CANVA"
+    },
+    {
+      "name": "Capsule CRM",
+      "toolkit": "CAPSULE_CRM"
+    },
+    {
+      "name": "ClickUp",
+      "toolkit": "CLICKUP"
+    },
+    {
+      "name": "Confluence",
+      "toolkit": "CONFLUENCE"
+    },
+    {
+      "name": "Contentful",
+      "toolkit": "CONTENTFUL"
+    },
+    {
+      "name": "Crowdin",
+      "toolkit": "CROWDIN"
+    },
+    {
+      "name": "Dart",
+      "toolkit": "DART"
+    },
+    {
+      "name": "Daytona",
+      "toolkit": "DAYTONA"
+    },
+    {
+      "name": "Dialpad",
+      "toolkit": "DIALPAD"
+    },
+    {
+      "name": "Discord",
+      "toolkit": "DISCORD"
+    },
+    {
+      "name": "Discord Bot",
+      "toolkit": "DISCORDBOT"
+    },
+    {
+      "name": "Dropbox",
+      "toolkit": "DROPBOX"
+    },
+    {
+      "name": "Dub",
+      "toolkit": "DUB"
+    },
+    {
+      "name": "Dynamics 365",
+      "toolkit": "DYNAMICS365"
+    },
+    {
+      "name": "Eventbrite",
+      "toolkit": "EVENTBRITE"
+    },
+    {
+      "name": "Excel",
+      "toolkit": "EXCEL"
+    },
+    {
+      "name": "Exist",
+      "toolkit": "EXIST"
+    },
+    {
+      "name": "Facebook",
+      "toolkit": "FACEBOOK"
+    },
+    {
+      "name": "Fathom",
+      "toolkit": "FATHOM"
+    },
+    {
+      "name": "Figma",
+      "toolkit": "FIGMA"
+    },
+    {
+      "name": "Freeagent",
+      "toolkit": "FREEAGENT"
+    },
+    {
+      "name": "FreshBooks",
+      "toolkit": "FRESHBOOKS"
+    },
+    {
+      "name": "GitHub",
+      "toolkit": "GITHUB"
+    },
+    {
+      "name": "GitLab",
+      "toolkit": "GITLAB"
+    },
+    {
+      "name": "Gmail",
+      "toolkit": "GMAIL"
+    },
+    {
+      "name": "Gong",
+      "toolkit": "GONG"
+    },
+    {
+      "name": "Google Ads",
+      "toolkit": "GOOGLEADS"
+    },
+    {
+      "name": "Google AdSense",
+      "toolkit": "GOOGLE_ADSENSE"
+    },
+    {
+      "name": "Google Analytics",
+      "toolkit": "GOOGLE_ANALYTICS"
+    },
+    {
+      "name": "Google BigQuery",
+      "toolkit": "GOOGLEBIGQUERY"
+    },
+    {
+      "name": "Google Business Profile",
+      "toolkit": "GOOGLE_BUSINESS_PROFILE"
+    },
+    {
+      "name": "Google Calendar",
+      "toolkit": "GOOGLECALENDAR"
+    },
+    {
+      "name": "Google Classroom",
+      "toolkit": "GOOGLE_CLASSROOM"
+    },
+    {
+      "name": "Google Docs",
+      "toolkit": "GOOGLEDOCS"
+    },
+    {
+      "name": "Google Drive",
+      "toolkit": "GOOGLEDRIVE"
+    },
+    {
+      "name": "Google Maps",
+      "toolkit": "GOOGLE_MAPS"
+    },
+    {
+      "name": "Google Meet",
+      "toolkit": "GOOGLEMEET"
+    },
+    {
+      "name": "Google Photos",
+      "toolkit": "GOOGLEPHOTOS"
+    },
+    {
+      "name": "Google Search Console",
+      "toolkit": "GOOGLE_SEARCH_CONSOLE"
+    },
+    {
+      "name": "Google Sheets",
+      "toolkit": "GOOGLESHEETS"
+    },
+    {
+      "name": "Google Slides",
+      "toolkit": "GOOGLESLIDES"
+    },
+    {
+      "name": "Google Super",
+      "toolkit": "GOOGLESUPER"
+    },
+    {
+      "name": "Google Tasks",
+      "toolkit": "GOOGLETASKS"
+    },
+    {
+      "name": "Gorgias",
+      "toolkit": "GORGIAS"
+    },
+    {
+      "name": "Greenhouse",
+      "toolkit": "GREENHOUSE"
+    },
+    {
+      "name": "Gumroad",
+      "toolkit": "GUMROAD"
+    },
+    {
+      "name": "Harvest",
+      "toolkit": "HARVEST"
+    },
+    {
+      "name": "HubSpot",
+      "toolkit": "HUBSPOT"
+    },
+    {
+      "name": "Hugging Face",
+      "toolkit": "HUGGING_FACE"
+    },
+    {
+      "name": "Instagram",
+      "toolkit": "INSTAGRAM"
+    },
+    {
+      "name": "Intercom",
+      "toolkit": "INTERCOM"
+    },
+    {
+      "name": "Jira",
+      "toolkit": "JIRA"
+    },
+    {
+      "name": "Kit",
+      "toolkit": "KIT"
+    },
+    {
+      "name": "Linear",
+      "toolkit": "LINEAR"
+    },
+    {
+      "name": "LinkedIn",
+      "toolkit": "LINKEDIN"
+    },
+    {
+      "name": "Linkhut",
+      "toolkit": "LINKHUT"
+    },
+    {
+      "name": "Mailchimp",
+      "toolkit": "MAILCHIMP"
+    },
+    {
+      "name": "Meta Ads",
+      "toolkit": "METAADS"
+    },
+    {
+      "name": "Microsoft 365",
+      "toolkit": "MICROSOFT_365"
+    },
+    {
+      "name": "Microsoft Bookings",
+      "toolkit": "MICROSOFT_BOOKINGS"
+    },
+    {
+      "name": "Microsoft Fabric",
+      "toolkit": "MICROSOFT_FABRIC"
+    },
+    {
+      "name": "Microsoft OneNote",
+      "toolkit": "ONENOTE"
+    },
+    {
+      "name": "Microsoft Planner",
+      "toolkit": "MICROSOFT_PLANNER"
+    },
+    {
+      "name": "Microsoft Power Bi",
+      "toolkit": "MICROSOFT_POWER_BI"
+    },
+    {
+      "name": "Microsoft PowerPoint",
+      "toolkit": "MICROSOFT_POWERPOINT"
+    },
+    {
+      "name": "Microsoft Teams",
+      "toolkit": "MICROSOFT_TEAMS"
+    },
+    {
+      "name": "Microsoft To Do",
+      "toolkit": "MICROSOFT_TODO"
+    },
+    {
+      "name": "Microsoft Word",
+      "toolkit": "MICROSOFT_WORD"
+    },
+    {
+      "name": "Miro",
+      "toolkit": "MIRO"
+    },
+    {
+      "name": "Monday",
+      "toolkit": "MONDAY"
+    },
+    {
+      "name": "Moneybird",
+      "toolkit": "MONEYBIRD"
+    },
+    {
+      "name": "Mural",
+      "toolkit": "MURAL"
+    },
+    {
+      "name": "NotebookLM",
+      "toolkit": "NOTEBOOK_LM"
+    },
+    {
+      "name": "Notion",
+      "toolkit": "NOTION"
+    },
+    {
+      "name": "Omnisend",
+      "toolkit": "OMNISEND"
+    },
+    {
+      "name": "OneDrive",
+      "toolkit": "ONE_DRIVE"
+    },
+    {
+      "name": "Outlook",
+      "toolkit": "OUTLOOK"
+    },
+    {
+      "name": "PagerDuty",
+      "toolkit": "PAGERDUTY"
+    },
+    {
+      "name": "Pinterest",
+      "toolkit": "PINTEREST"
+    },
+    {
+      "name": "Pinterest Ads",
+      "toolkit": "PINTEREST_ADS"
+    },
+    {
+      "name": "Prisma",
+      "toolkit": "PRISMA"
+    },
+    {
+      "name": "Productboard",
+      "toolkit": "PRODUCTBOARD"
+    },
+    {
+      "name": "Pushbullet",
+      "toolkit": "PUSHBULLET"
+    },
+    {
+      "name": "QuickBooks",
+      "toolkit": "QUICKBOOKS"
+    },
+    {
+      "name": "Reddit",
+      "toolkit": "REDDIT"
+    },
+    {
+      "name": "Reddit Ads",
+      "toolkit": "REDDIT_ADS"
+    },
+    {
+      "name": "Resend",
+      "toolkit": "RESEND"
+    },
+    {
+      "name": "Roam",
+      "toolkit": "ROAM"
+    },
+    {
+      "name": "Salesforce",
+      "toolkit": "SALESFORCE"
+    },
+    {
+      "name": "Sentry",
+      "toolkit": "SENTRY"
+    },
+    {
+      "name": "Servicem8",
+      "toolkit": "SERVICEM8"
+    },
+    {
+      "name": "SharePoint",
+      "toolkit": "SHARE_POINT"
+    },
+    {
+      "name": "Shippo",
+      "toolkit": "SHIPPO"
+    },
+    {
+      "name": "Slack",
+      "toolkit": "SLACK"
+    },
+    {
+      "name": "Slackbot",
+      "toolkit": "SLACKBOT"
+    },
+    {
+      "name": "Splitwise",
+      "toolkit": "SPLITWISE"
+    },
+    {
+      "name": "Square",
+      "toolkit": "SQUARE"
+    },
+    {
+      "name": "Stack Exchange",
+      "toolkit": "STACK_EXCHANGE"
+    },
+    {
+      "name": "Stripe",
+      "toolkit": "STRIPE"
+    },
+    {
+      "name": "Supabase",
+      "toolkit": "SUPABASE"
+    },
+    {
+      "name": "Ticketmaster",
+      "toolkit": "TICKETMASTER"
+    },
+    {
+      "name": "Ticktick",
+      "toolkit": "TICKTICK"
+    },
+    {
+      "name": "TikTok Ads",
+      "toolkit": "TIKTOK_ADS"
+    },
+    {
+      "name": "Timely",
+      "toolkit": "TIMELY"
+    },
+    {
+      "name": "Todoist",
+      "toolkit": "TODOIST"
+    },
+    {
+      "name": "Trello",
+      "toolkit": "TRELLO"
+    },
+    {
+      "name": "Twitch",
+      "toolkit": "TWITCH"
+    },
+    {
+      "name": "Typeform",
+      "toolkit": "TYPEFORM"
+    },
+    {
+      "name": "WakaTime",
+      "toolkit": "WAKATIME"
+    },
+    {
+      "name": "Webex",
+      "toolkit": "WEBEX"
+    },
+    {
+      "name": "WhatsApp",
+      "toolkit": "WHATSAPP"
+    },
+    {
+      "name": "Wrike",
+      "toolkit": "WRIKE"
+    },
+    {
+      "name": "Yandex",
+      "toolkit": "YANDEX"
+    },
+    {
+      "name": "YNAB",
+      "toolkit": "YNAB"
+    },
+    {
+      "name": "YouTube",
+      "toolkit": "YOUTUBE"
+    },
+    {
+      "name": "Zendesk",
+      "toolkit": "ZENDESK"
+    },
+    {
+      "name": "Zeplin",
+      "toolkit": "ZEPLIN"
+    },
+    {
+      "name": "Zoho",
+      "toolkit": "ZOHO"
+    },
+    {
+      "name": "Zoho Bigin",
+      "toolkit": "ZOHO_BIGIN"
+    },
+    {
+      "name": "Zoho Books",
+      "toolkit": "ZOHO_BOOKS"
+    },
+    {
+      "name": "Zoho Desk",
+      "toolkit": "ZOHO_DESK"
+    },
+    {
+      "name": "Zoho Inventory",
+      "toolkit": "ZOHO_INVENTORY"
+    },
+    {
+      "name": "Zoho Invoice",
+      "toolkit": "ZOHO_INVOICE"
+    },
+    {
+      "name": "Zoho Mail",
+      "toolkit": "ZOHO_MAIL"
+    },
+    {
+      "name": "Zoho Sign",
+      "toolkit": "ZOHO_SIGN"
+    },
+    {
+      "name": "Zoho WorkDrive",
+      "toolkit": "ZOHO_WORK_DRIVE"
+    },
+    {
+      "name": "Zoom",
+      "toolkit": "ZOOM"
+    }
+  ]
+}

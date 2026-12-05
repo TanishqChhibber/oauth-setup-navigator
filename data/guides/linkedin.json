@@ -1,0 +1,488 @@
+{
+  "slug": "linkedin",
+  "appName": "LinkedIn",
+  "website": "https://www.linkedin.com",
+  "developerPortalUrl": "https://www.linkedin.com/developers/apps",
+  "category": "Professional social network / B2B marketing and identity APIs",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "human",
+  "verified": false,
+  "summary": {
+    "oneLiner": "Create a LinkedIn developer app in the Developer Portal to get a Client ID and Secret. Sign In with LinkedIn and Share on LinkedIn are reportedly self-serve, while Marketing Developer Platform APIs require an access form, a business-legitimacy check and a review of uncertain length.",
+    "overallDifficulty": 2,
+    "confidence": "medium"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s7",
+        "s8"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (LinkedIn), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A LinkedIn account that can log in to the Developer Portal",
+    "A LinkedIn Company Page to associate with the app (reported by third-party sources, not confirmed in official docs)",
+    "An HTTPS redirect URL on your server",
+    "A privacy policy URL and logo (reported by third-party sources, unconfirmed)",
+    "For Marketing APIs: an established business and a defined use case"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Testing / development (token generator, own account)",
+      "whenToChoose": "You want to prototype the OAuth flow and test with your own account before applying for gated products.",
+      "difficulty": 2,
+      "effort": {
+        "label": "30–60 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "Estimate based on the short registration and flow described in the docs; no official time given."
+        }
+      },
+      "wait": {
+        "label": "None expected for self-serve products (unconfirmed)",
+        "evidence": {
+          "status": "unknown",
+          "note": "No official source confirmed whether self-serve products are auto-approved."
+        }
+      },
+      "steps": [
+        {
+          "id": "t1",
+          "title": "Create an app in the LinkedIn Developer Portal",
+          "detail": "Log in at https://www.linkedin.com/developers/apps and create an app. Third-party sources suggest the form asks for an app name, a LinkedIn Company Page, a privacy policy URL and a logo; the exact fields were not confirmed from official docs.",
+          "owner": "human",
+          "agentHelp": "Draft the app name, description and privacy policy text.",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "inferred",
+            "sourceIds": [
+              "s1",
+              "s6"
+            ],
+            "note": "The docs say to configure the app in the Developer Portal. The probe could not confirm whether a login is required, and the form fields are unconfirmed."
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Copy credentials and add redirect URLs on the Auth tab",
+          "detail": "Open your app, then the **Auth** tab, to see the Client ID and Client Secret. Add your redirect URL over HTTPS. It must be absolute and cannot include a `#`. For Postman testing use `https://oauth.pstmn.io/v1/callback`.",
+          "owner": "human",
+          "agentHelp": "Check that redirect URLs follow the rules (absolute, HTTPS, no fragment).",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Auth tab, HTTPS redirect, no # and the Postman URL are all stated in the docs. Fact-check: only partly supported by the source (Auth tab, HTTPS, no # and the Postman callback are supported, but the quotes do not explicitly say the redirect must be absolute beyond the paraphrase, and the Client Secret display is only implied.)."
+          }
+        },
+        {
+          "id": "t3",
+          "title": "Add the products you need under the app's Products tab",
+          "detail": "Add Sign In with LinkedIn using OpenID Connect and/or Share on LinkedIn. A blog says these are self-serve with scopes openid, profile, email and w_member_social. This is unverified against official docs.",
+          "owner": "human",
+          "agentHelp": "Explain which scopes map to which product, noting the mapping is unconfirmed.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "inferred",
+            "sourceIds": [
+              "s4"
+            ],
+            "note": "Only blog evidence; no official page was fetched."
+          }
+        },
+        {
+          "id": "t4",
+          "title": "Run the authorization code flow",
+          "detail": "Send users to `https://www.linkedin.com/oauth/v2/authorization` with a redirect_uri matching a registered URL. Exchange the code at `https://www.linkedin.com/oauth/v2/accessToken` within 30 minutes. Access tokens last 60 days. You can also use the portal's token generator for manual testing.",
+          "owner": "agent",
+          "agentHelp": "Generate the auth URL, state handling and token exchange code.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Endpoints, code lifetime, token lifetime and token generator are in the docs. Fact-check: only partly supported by the source (The 30-minute code lifespan, endpoints, 60-day tokens and token generator are supported, but the quotes do not state the redirect_uri requirement as a flow step or that the code is exchanged at the accessToken endpoint explicitly as a procedure.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-basic",
+      "name": "Public, Sign In / Share scopes",
+      "whenToChoose": "You only need member sign-in, profile, email or posting on behalf of members.",
+      "difficulty": 2,
+      "effort": {
+        "label": "1–2 hours",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "Estimate; the process is not officially documented in the sources."
+        }
+      },
+      "wait": {
+        "label": "Unknown — likely none, unconfirmed",
+        "evidence": {
+          "status": "unknown",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "A blog says no approval is needed; official confirmation is missing."
+        }
+      },
+      "steps": [
+        {
+          "id": "b1",
+          "title": "Create the app and associate your Company Page",
+          "detail": "Same as the testing path. A Company Page admin may need to verify the app. This was not confirmed.",
+          "owner": "human",
+          "agentHelp": "Draft the description and privacy policy.",
+          "estTime": "20 min",
+          "evidence": {
+            "status": "unknown",
+            "note": "The verification requirement is an open question."
+          }
+        },
+        {
+          "id": "b2",
+          "title": "Request the Sign In with LinkedIn and Share on LinkedIn products",
+          "detail": "Add the products on the app's Products tab and request only the scopes you need. Users consent to all requested scopes at once, and changing scopes forces re-authentication.",
+          "owner": "human",
+          "agentHelp": "Recommend a minimal scope set.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "unknown",
+            "sourceIds": [
+              "s1",
+              "s4"
+            ],
+            "note": "Consent behaviour is from the official docs; self-serve status is from a blog. Fact-check: the cited source didn't support this (Products tab and Sign In/Share product names are not in the official quotes; the scope-and-consent point is supported but only from the blog for product names.)."
+          }
+        },
+        {
+          "id": "b3",
+          "title": "Register production HTTPS redirect URLs",
+          "detail": "Add production callback URLs on the Auth tab. Localhost and wildcard rules are not documented.",
+          "owner": "human",
+          "agentHelp": "Validate URL format.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "HTTPS and the absolute-URL rules are in the docs. Fact-check: only partly supported by the source (HTTPS redirect registration is supported, and localhost/wildcard rules are noted as not stated, but production-specific guidance and the Auth-tab location are only loosely supported.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-marketing",
+      "name": "Public, Marketing Developer Platform (ads / organization APIs)",
+      "whenToChoose": "You need ads, reporting or organization-page data, using scopes such as r_organization_social, r_ads or r_ads_reporting.",
+      "difficulty": 4,
+      "effort": {
+        "label": "3–6 hours",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s2"
+          ],
+          "note": "Estimate for the access form and use-case write-up; no official time given."
+        }
+      },
+      "wait": {
+        "label": "Unknown — a blog says it can take months",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s5"
+          ],
+          "note": "Only an anecdotal vendor blog; there is no official SLA."
+        }
+      },
+      "steps": [
+        {
+          "id": "m1",
+          "title": "Create an app and add Marketing Developer Platform",
+          "detail": "Create the app, add the Marketing Developer Platform product, and complete the access form under **My Apps > Products**.",
+          "owner": "human",
+          "agentHelp": "Draft the use-case description and answers to the qualification questions.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2"
+            ],
+            "note": "Process quoted from the product page."
+          }
+        },
+        {
+          "id": "m2",
+          "title": "Pass the business and use-case qualification",
+          "detail": "Questions cover an established business, an established use case, alignment with supported solutions and agreement to the program terms. Apps may not use these APIs to enhance Sign In with LinkedIn, collect or store member data, or display social feeds. Read the Marketing API Program Terms.",
+          "owner": "human",
+          "agentHelp": "Review the use case against the restrictions before submitting.",
+          "estTime": "1 hour",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2"
+            ],
+            "note": "Questions and restrictions are quoted from the product page."
+          }
+        },
+        {
+          "id": "m3",
+          "title": "Wait for LinkedIn's review and follow up",
+          "detail": "LinkedIn reviews the request and emails next steps. A help-center page lists common rejection reasons and how to re-apply; it was not fetched. A blog reports Standard tier needs partner qualification and a minimum ad spend.",
+          "owner": "human",
+          "agentHelp": "Help draft a re-application if rejected.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2",
+              "s5"
+            ],
+            "note": "Review flow is official; the Standard tier detail is from a blog. Fact-check: only partly supported by the source (Review and emailed next steps and the help-center page are supported; the Standard tier partner and ad-spend claim is only a blog report, which the claim itself attributes to a blog.)."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "HTTPS redirect URL",
+      "appliesTo": [
+        "testing",
+        "public-basic",
+        "public-marketing"
+      ],
+      "detail": "Redirect URLs must be absolute and use HTTPS, with no # fragment. The redirect_uri in the request must match a registered one.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Stated in the docs."
+      }
+    },
+    {
+      "name": "LinkedIn Company Page and privacy policy URL",
+      "appliesTo": [
+        "public-basic",
+        "public-marketing"
+      ],
+      "detail": "Third-party sources suggest the app form needs a Company Page, privacy policy URL and logo. Unconfirmed.",
+      "evidence": {
+        "status": "unknown",
+        "note": "Official form fields were not fetched."
+      }
+    },
+    {
+      "name": "Business legitimacy / use-case qualification",
+      "appliesTo": [
+        "public-marketing"
+      ],
+      "detail": "Established business, established use case, alignment with supported solutions, and agreement to the program terms.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "Qualification questions are on the product page."
+      }
+    },
+    {
+      "name": "Partner qualification and minimum ad spend (Standard tier)",
+      "appliesTo": [
+        "public-marketing"
+      ],
+      "detail": "A blog reports the Standard Marketing API tier requires partner qualification and a minimum ad spend.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s5"
+        ],
+        "note": "Blog claim only."
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "openid, profile, email",
+      "sensitivity": "basic",
+      "note": "Sign In with LinkedIn using OpenID Connect. A blog reports it is self-serve; not verified officially.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s4"
+        ],
+        "note": "Blog only."
+      }
+    },
+    {
+      "scope": "w_member_social",
+      "sensitivity": "basic",
+      "note": "Share on LinkedIn, lets the app post as the member. A blog reports it is self-serve.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s4"
+        ],
+        "note": "Blog only."
+      }
+    },
+    {
+      "scope": "r_organization_social, rw_organization_admin, r_ads, r_ads_reporting",
+      "sensitivity": "restricted",
+      "note": "Belong to the gated Marketing Developer Platform, which requires an access form and review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s4"
+        ],
+        "note": "The gating is on the official product page; the scope mapping is from a blog. Fact-check: only partly supported by the source (Gated MDP access is supported by the official page, but the specific scopes being tied to MDP comes only from a blog, not the official quotes.)."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Marketing Developer Platform access can be rejected or take a long time",
+      "howToHandle": "Write a precise use case that matches the supported solutions, avoid the prohibited uses, and review the common rejection reasons before re-applying.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s5"
+        ],
+        "note": "Official rejection and re-apply guidance exists; the 'months' timeline is anecdotal. Fact-check: only partly supported by the source (Rejection and long review are only loosely supported; the 'months' point is an anecdotal blog claim, and the official page only mentions re-apply guidance and prohibited uses.)."
+      }
+    },
+    {
+      "issue": "Verified on LinkedIn Plus tier needs enterprise contact",
+      "howToHandle": "Use the free Development or Lite tiers, or contact LinkedIn for Plus.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ],
+        "note": "Tier table in the FAQ. Fact-check: only partly supported by the source (Plus requires contacting LinkedIn and Development/Lite tiers are supported, but the Lite-tier free and enterprise framing is only partly quoted and the rate-limit quote is unrelated.)."
+      }
+    },
+    {
+      "issue": "Users must consent to all scopes at once, and scope changes force re-authentication",
+      "howToHandle": "Request the minimum scope set up front.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Stated in the docs."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Draft the app description, privacy policy and scope justifications",
+    "Draft Marketing API access form answers",
+    "Generate the authorization URL and token exchange code",
+    "Validate redirect URL format",
+    "Recommend a minimal scope set"
+  ],
+  "youMustDo": [
+    "Log in and create the app in the Developer Portal",
+    "Associate or verify a LinkedIn Company Page, if required",
+    "Copy the Client Secret into your secure store",
+    "Submit the Marketing Developer Platform access form and accept the program terms",
+    "Respond to LinkedIn's review emails"
+  ],
+  "unknowns": [
+    "Exact fields on the Create app form and whether the Company Page must be verified",
+    "Official scope-to-product mapping, which was not fetched",
+    "Whether Sign In with LinkedIn and Share on LinkedIn are auto-approved",
+    "Redirect URI rules for localhost, http and wildcards",
+    "Official general rate limits (only Verified on LinkedIn limits of 5,000 per app per day and 500 per member per day were confirmed)",
+    "Official review turnaround time",
+    "Requirements for other programs (Sales Navigator, Talent, Learning, Compliance)"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "title": "Authorization Code Flow (3-legged OAuth) - LinkedIn",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://developer.linkedin.com/product-catalog/marketing/reporting-and-roi",
+      "title": "LinkedIn API | Reporting & ROI",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/faq",
+      "title": "Verified on LinkedIn - FAQ - LinkedIn",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://www.blotato.com/blog/linkedin-api-pricing",
+      "title": "LinkedIn API Pricing: Complete Guide for 2026 - Blotato",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://www.salesforge.ai/blog/linkedin-api",
+      "title": "What is LinkedIn API? Types, Access, and Honest Review",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://www.linkedin.com/developers/apps",
+      "title": "Automated probe of www.linkedin.com (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

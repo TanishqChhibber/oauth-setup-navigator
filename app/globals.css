@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
+/* Dark mode is a `.dark` class on <html>, set before first paint by an inline script
+   from the stored preference (system / light / dark). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0a0a0a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --card: #fafafa;
+}
+.dark {
+  --background: #0a0a0b;
+  --foreground: #ededed;
+  --muted: #9ca3af;
+  --border: #27272a;
+  --card: #111113;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-card: var(--card);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/* Minimal prose for step details (markdown). */
+.md > * + * { margin-top: 0.6em; }
+.md ul { list-style: disc; padding-left: 1.25rem; }
+.md ol { list-style: decimal; padding-left: 1.25rem; }
+.md li + li { margin-top: 0.2em; }
+.md a { color: rgb(37 99 235); text-decoration: underline; text-underline-offset: 2px; }
+.dark .md a { color: rgb(96 165 250); }
+.md strong { font-weight: 600; }
+.md code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  word-break: break-word;
+}
+.md pre { overflow-x: auto; padding: 0.75rem; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+.md pre code { border: 0; padding: 0; background: transparent; }
+.md table { width: 100%; font-size: 0.9em; border-collapse: collapse; }
+.md th, .md td { border: 1px solid var(--border); padding: 0.3em 0.5em; text-align: left; }
