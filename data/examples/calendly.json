@@ -1,0 +1,474 @@
+{
+  "slug": "calendly",
+  "appName": "Calendly",
+  "website": "https://calendly.com",
+  "developerPortalUrl": "https://developer.calendly.com",
+  "category": "Scheduling / meeting automation",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "agent",
+  "verified": false,
+  "summary": {
+    "oneLiner": "Calendly OAuth apps are self-serve: create a Sandbox or Production app in the Developer console of your Calendly account. Docs describe no formal review, though PKCE (S256) is mandatory and a privacy policy is required by the Developer Policy.",
+    "overallDifficulty": 2,
+    "confidence": "high"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s11",
+        "s12"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (Calendly), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A Calendly account you can sign in to (Developer tools are in the regular account)",
+    "An https redirect URI for your integration (http://localhost is allowed for Sandbox only)",
+    "A privacy policy URL that accurately describes your data use (required by the Developer Policy)",
+    "A secrets store ready for the client ID, client secret and webhook signing key, which are shown only once",
+    "An integration that supports PKCE with S256"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Sandbox app (development)",
+      "whenToChoose": "Use while building and testing. Calendly recommends a Sandbox app for development.",
+      "difficulty": 1,
+      "effort": {
+        "label": "15–30 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "Estimated from the short creation form described in the docs."
+        }
+      },
+      "wait": {
+        "label": "None",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "Docs describe no review for creation, but I could not see the live console."
+        }
+      },
+      "steps": [
+        {
+          "id": "t1",
+          "title": "Sign in and open the Developer console",
+          "detail": "Log in to Calendly, open the Profile menu > **Developer** (https://calendly.com/app/developer). Accounts not yet migrated may manage apps at https://developer.calendly.com.",
+          "owner": "human",
+          "estTime": "3 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s10"
+            ],
+            "note": "The probe confirmed that a login is required. Fact-check: only partly supported by the source (Quotes support the OAuth apps tab flow, but the Profile menu > Developer path and the unmigrated-accounts URL are not directly quoted (the probe only shows a login redirect).)."
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Create an OAuth app with Environment type Sandbox",
+          "detail": "On the **OAuth apps** tab select **Create OAuth app**. Enter **App name** (letters, numbers, hyphens, spaces only), exactly one **Redirect URI** (https or http://localhost for Sandbox) and set **Environment type** to Sandbox.",
+          "owner": "human",
+          "agentHelp": "Suggest a compliant app name and check the redirect URI format.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "t3",
+          "title": "Select scopes",
+          "detail": "Choose only the minimum scopes you need, e.g. `scheduled_events:read`, `event_types:read`, `users:read`, `webhooks:write`. New apps are deny-by-default. A :write scope includes the matching :read scope.",
+          "owner": "human",
+          "agentHelp": "Map your features to the minimal scope list.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2"
+            ]
+          }
+        },
+        {
+          "id": "t4",
+          "title": "Save the Client ID, Client secret and Webhook signing key",
+          "detail": "These are shown once after creation. The secret and signing key cannot be viewed again, and the docs say the client ID cannot be viewed again either. Store them in a secrets manager immediately.",
+          "owner": "human",
+          "estTime": "2 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "t5",
+          "title": "Configure the authorization flow in your integration",
+          "detail": "Authorize at `https://auth.calendly.com/oauth/authorize`, token at `https://auth.calendly.com/oauth/token`. Include a PKCE S256 code challenge, since requests fail without it. Server apps authenticate the token request with HTTP Basic (client ID and secret).",
+          "owner": "agent",
+          "agentHelp": "Generate the PKCE helper and authorize URL builder, and check the config.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Fact-check: only partly supported by the source (PKCE S256 is quoted; endpoint URLs and Basic auth appear only in supports notes, not in the quoted text.)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-production",
+      "name": "Production app (real customers)",
+      "whenToChoose": "Use when you are ready to serve real customer data. It needs a separate second app with its own credentials.",
+      "difficulty": 2,
+      "effort": {
+        "label": "30–60 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1",
+            "s7"
+          ],
+          "note": "Creation plus drafting a privacy policy and support info required by the Developer Policy."
+        }
+      },
+      "wait": {
+        "label": "None found in docs; unconfirmed",
+        "evidence": {
+          "status": "unknown",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "The docs show no review step. A third-party report (s9) mentions a manual process and slow partner approvals, which is unverified."
+        }
+      },
+      "steps": [
+        {
+          "id": "p1",
+          "title": "Prepare a privacy policy and user-facing connection instructions",
+          "detail": "The Developer Policy requires an industry-standard privacy policy that describes data usage, user-facing instructions for connecting Calendly, support contact info, and breach notification.",
+          "owner": "agent",
+          "agentHelp": "Draft the privacy policy and connection instructions for legal review.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s7"
+            ],
+            "note": "Fact-check: only partly supported by the source (The privacy policy requirement is quoted, but connection instructions, support contact and breach notification appear only in the supports note.)."
+          }
+        },
+        {
+          "id": "p2",
+          "title": "Create a second OAuth app with Environment type Production",
+          "detail": "In **Developer > OAuth apps > Create OAuth app**, set the name, one https Redirect URI (Production accepts https only) and Environment type **Production**, then choose scopes.",
+          "owner": "human",
+          "agentHelp": "Check the production redirect URI is https and that the scopes match the Sandbox set.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "p3",
+          "title": "Store the production credentials and swap them into your deployment",
+          "detail": "Save the Client ID, secret and webhook signing key immediately, as they cannot be viewed again. Do not reuse Sandbox credentials.",
+          "owner": "human",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Fact-check: only partly supported by the source (Credentials cannot be viewed again and separate apps are supported; the deployment swap is a reasonable inference.)."
+          }
+        },
+        {
+          "id": "p4",
+          "title": "Confirm the app is active and handles token revocation",
+          "detail": "Verify the Production app works with a real account. Tokens are revoked automatically if the user's password, login email or login method changes, so the integration must handle re-authorization. Also respect rate limits (50/min Free, 500/min paid per user; 8 token requests per user per minute).",
+          "owner": "human",
+          "agentHelp": "Write the re-auth and 429 backoff handling.",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3",
+              "s6"
+            ],
+            "note": "Fact-check: only partly supported by the source (Token revocation and the 8 tokens/min limit are supported, but the quotes don't show the 50/500 per-minute limits and the verification step is advice.)."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Privacy policy",
+      "appliesTo": [
+        "public-production"
+      ],
+      "detail": "The Developer Policy requires an industry-standard privacy policy that accurately describes data usage.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s7"
+        ]
+      }
+    },
+    {
+      "name": "PKCE (S256)",
+      "appliesTo": [
+        "testing",
+        "public-production"
+      ],
+      "detail": "Every OAuth app must use PKCE with the S256 method.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ]
+      }
+    },
+    {
+      "name": "One redirect URI per app",
+      "appliesTo": [
+        "testing",
+        "public-production"
+      ],
+      "detail": "Only one redirect URI per app. Sandbox allows https and http://localhost; Production allows https only.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ]
+      }
+    },
+    {
+      "name": "Separate Sandbox and Production apps",
+      "appliesTo": [
+        "testing",
+        "public-production"
+      ],
+      "detail": "Each environment is its own app with its own credentials.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Fact-check: only partly supported by the source (A separate second app for Production is quoted; own credentials is stated only in the supports note.)."
+      }
+    },
+    {
+      "name": "Enterprise plan for some endpoints",
+      "appliesTo": [
+        "public-production"
+      ],
+      "detail": "Activity log and data compliance endpoints are Enterprise-specific.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ],
+        "note": "Fact-check: only partly supported by the source (The Enterprise-specific endpoints quote supports it, but the activity log and data compliance specifics are only in the supports note.)."
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "scheduled_events:read / scheduled_events:write",
+      "sensitivity": "basic",
+      "note": "Access to scheduled events. :write includes :read. The provider does not label it restricted.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "Fact-check: only partly supported by the source (The :write includes :read rule is quoted; the 'not restricted' label is inferred from absence on the scopes page.)."
+      }
+    },
+    {
+      "scope": "webhooks:read / webhooks:write",
+      "sensitivity": "basic",
+      "note": "Needed for webhook subscriptions. Organization-scope subscriptions require an org admin or owner.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s3"
+        ]
+      }
+    },
+    {
+      "scope": "activity_log:read, data_compliance:write, outgoing_communications:read",
+      "sensitivity": "basic",
+      "note": "Security & Compliance scopes. The related endpoints are Enterprise-plan-specific. The scopes page shows no extra approval.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s3"
+        ],
+        "note": "Fact-check: only partly supported by the source (The Enterprise-specific endpoints are quoted but the scope names and the no-approval claim rest on the supports notes.)."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Conflicting information on whether a paid plan is needed for Scheduling API apps",
+      "howToHandle": "The help center says all plans, including Free, while an older community post says paid only. Test with the intended account type and check with Calendly support.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s4",
+          "s5"
+        ],
+        "note": "The sources conflict."
+      }
+    },
+    {
+      "issue": "Possible manual process for production OAuth, per a third-party report",
+      "howToHandle": "Official docs show no gate. Confirm in the console after creating a Production app and contact Calendly if it is not activated.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s9",
+          "s1"
+        ],
+        "note": "Unofficial report conflicts with official docs."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Draft the privacy policy and connection instructions",
+    "Pick minimal scopes",
+    "Generate PKCE and OAuth flow code",
+    "Write token revocation and rate-limit handling",
+    "Check redirect URI formatting"
+  ],
+  "youMustDo": [
+    "Sign in to Calendly and create the Sandbox and Production apps",
+    "Store the client ID, secret and webhook signing key at creation",
+    "Publish the privacy policy and support contact",
+    "Confirm the Production app is active"
+  ],
+  "unknowns": [
+    "Whether Production apps activate immediately or involve any review",
+    "Partner/marketplace listing requirements and timelines were not researched",
+    "Whether any scope needs special approval",
+    "Scheduling API plan requirement conflict",
+    "Calendly API Terms on AI/agent use were not checked",
+    "Console field names come from docs, not the live UI"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+      "title": "Creating an OAuth app | Calendly Developer Documentation",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://developer.calendly.com/scopes",
+      "title": "Authorization Scopes | Calendly Developer Documentation",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://developer.calendly.com/docs/getting-started/frequently-asked-questions",
+      "title": "Frequently Asked Questions | Calendly Developer Documentation",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://community.calendly.com/developer-community-60",
+      "title": "Developer Community",
+      "type": "forum",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://calendly.com/help/calendly-api-overview",
+      "title": "Calendly API overview",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://developer.calendly.com/api-docs/overview/rate-limits",
+      "title": "Rate Limits",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://calendly.com/legal/developer-policy",
+      "title": "Developer Policy — Security, Data Use & Integration Guidelines | Calendly",
+      "type": "official_policy",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://developer.calendly.com/calendly-mcp-server",
+      "title": "Calendly MCP Overview",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s9",
+      "url": "https://supergood.ai/api-report-card/calendly",
+      "title": "Calendly API: Grade C",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s10",
+      "url": "https://calendly.com/app/developer",
+      "title": "Automated probe of calendly.com (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s11",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s12",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

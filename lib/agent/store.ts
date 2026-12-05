@@ -29,6 +29,10 @@ export function getRedis(): Redis | null {
   return redis;
 }
 
+// Committed agent-generated examples (Calendly, Zoom…): shipped with the deploy so the
+// library isn't empty before anyone generates; Redis/local copies take precedence.
+const EXAMPLES_DIR = path.join(process.cwd(), "data", "examples");
+
 const GENERATED_DIR = process.env.VERCEL
   ? path.join("/tmp", "generated")
   : path.join(process.cwd(), "data", "generated");
@@ -36,6 +40,31 @@ const GENERATED_DIR = process.env.VERCEL
 // ---------- Guides ----------
 
 export async function getGeneratedGuide(slug: string): Promise<Guide | null> {
+  return (await getGeneratedGuideWithOrigin(slug))?.guide ?? null;
+}
+
+/** origin "example" = a committed example (data/examples), "store" = Redis or local files. */
+export async function getGeneratedGuideWithOrigin(
+  slug: string,
+): Promise<{ guide: Guide; origin: "store" | "example" } | null> {
+  const stored = await readStored(slug);
+  if (stored) return { guide: stored, origin: "store" };
+  const example = await readJsonGuide(path.join(EXAMPLES_DIR, `${slug}.json`), slug);
+  return example ? { guide: example, origin: "example" } : null;
+}
+
+async function readJsonGuide(file: string, slug: string): Promise<Guide | null> {
+  if (!SLUG_RE.test(slug)) return null;
+  try {
+    const v = validateGuide(JSON.parse(await fs.readFile(file, "utf8")));
+    return v.ok ? v.guide : null;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+async function readStored(slug: string): Promise<Guide | null> {
   if (!SLUG_RE.test(slug)) return null;
   const r = getRedis();
   let raw: unknown = null;
@@ -76,14 +105,21 @@ export async function listGeneratedGuides(limit = 24): Promise<Guide[]> {
     try {
       files = (await fs.readdir(GENERATED_DIR)).filter((f) => f.endsWith(".json"));
     } catch {
-      return [];
+      files = []; // nothing generated yet: still list the committed examples below
     }
     const withTimes = await Promise.all(
       files.map(async (f) => ({ slug: f.slice(0, -5), t: (await fs.stat(path.join(GENERATED_DIR, f))).mtimeMs })),
     );
     slugs = withTimes.sort((a, b) => b.t - a.t).slice(0, limit).map((x) => x.slug);
   }
-  const guides = await Promise.all(slugs.map((s) => getGeneratedGuide(s)));
+  let exampleSlugs: string[] = [];
+  try {
+    exampleSlugs = (await fs.readdir(EXAMPLES_DIR)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  } catch {
+    // no examples dir
+  }
+  const all = [...new Set([...slugs, ...exampleSlugs])].slice(0, limit);
+  const guides = await Promise.all(all.map((s) => getGeneratedGuide(s)));
   return guides.filter((g): g is Guide => g !== null);
 }
 

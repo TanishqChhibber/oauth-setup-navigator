@@ -1,0 +1,268 @@
+{
+  "slug": "openweathermap",
+  "appName": "OpenWeatherMap (OpenWeather)",
+  "website": "https://openweathermap.org",
+  "developerPortalUrl": "https://home.openweathermap.org/",
+  "category": "Weather data API",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "not_found",
+  "generatedBy": "agent",
+  "verified": false,
+  "summary": {
+    "oneLiner": "We couldn't find a public OAuth flow for OpenWeatherMap. It authenticates with a developer-owned API key (APPID), so there is no OAuth app to register and no end-user authorization.",
+    "overallDifficulty": 1,
+    "confidence": "low"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "unknown",
+    "reasonsYouNeedYourOwn": [
+      "No public OAuth flow was found for this app, so there may be no OAuth app to register at all (it likely uses API keys)."
+    ],
+    "evidence": {
+      "status": "inferred",
+      "sourceIds": [
+        "s5"
+      ],
+      "note": "Composio's managed-auth directory only covers toolkits that support OAuth, and this app isn't in it (checked 2026-12-05)."
+    }
+  },
+  "prerequisites": [
+    "An email address to register and verify an OpenWeather account",
+    "Decision on whether the free plan is enough or a One Call API 3.0 subscription is needed (requires payment details for calls beyond the free allowance)"
+  ],
+  "paths": [
+    {
+      "id": "api-key-instead-of-oauth",
+      "name": "Get an API key (no OAuth available)",
+      "whenToChoose": "Use this for any integration with OpenWeather. No OAuth app, redirect URI or scope setup was found, so the developer's API key is the only documented credential.",
+      "difficulty": 1,
+      "effort": {
+        "label": "10–15 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s2"
+          ],
+          "note": "Estimated from the short documented flow: sign up, verify email, copy key."
+        }
+      },
+      "wait": {
+        "label": "Up to 2 hours for key activation; no review",
+        "evidence": {
+          "status": "sourced",
+          "sourceIds": [
+            "s2"
+          ],
+          "note": "FAQ says the key is activated automatically, which may take up to two hours. Fact-check: only partly supported by the source (Quotes support up to two hours activation and no review, but 'no OAuth available' and the 'Get an API key' path label are not directly quoted; the 'Waiting on provider' label is an inference.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "create-account",
+          "title": "Create an OpenWeather account",
+          "detail": "Go to https://home.openweathermap.org/ (it redirects to https://home.openweathermap.org/users/sign_in) and sign up with an email address, then verify the email.",
+          "owner": "human",
+          "agentHelp": "Agent can point to the sign-up URL and explain the steps, but cannot register on the developer's behalf.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2",
+              "s4"
+            ],
+            "note": "The FAQ describes account creation with email verification. The probe confirms the console requires sign-in. Fact-check: only partly supported by the source (FAQ supports account creation and email verification, and the probe supports the sign-in redirect, but the specific sign-up steps and URL are only loosely quoted.)."
+          }
+        },
+        {
+          "id": "copy-api-key",
+          "title": "Copy your API key from the API keys section",
+          "detail": "After logging in, open the **API keys** section of your personal account and copy the key. Every request must include it as the `appid` parameter. Requests without a key are not processed.",
+          "owner": "human",
+          "agentHelp": "Agent can show example request formats once the key is stored as a secret.",
+          "estTime": "2 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s2"
+            ],
+            "note": "Docs say the key is in the API keys section and that requests without a key are not processed. Fact-check: only partly supported by the source (Quotes support the API key requirement and that requests without a key are not processed, but the exact copy-from-section steps and appid parameter are not quoted.)."
+          }
+        },
+        {
+          "id": "wait-activation",
+          "title": "Wait for key activation",
+          "detail": "The key is activated automatically and may take up to two hours. There is no app review or verification step.",
+          "owner": "human",
+          "agentHelp": "Agent can retry a test call periodically and report whether the key works.",
+          "estTime": "Up to 2 hours (mostly waiting)",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2"
+            ],
+            "note": "FAQ states automatic activation that may take up to two hours."
+          }
+        },
+        {
+          "id": "configure-integration",
+          "title": "Configure endpoint and rate limiting in your integration",
+          "detail": "Use `api.openweathermap.org` for free calls. Paid plans use the endpoint sent in the activation email. Call each location no more than once every 10 minutes. Exceeding plan limits returns HTTP 429 and can get the key blocked. For One Call API 3.0, which is a separate subscription (first 1,000 calls per day free), you can set a daily call cap.",
+          "owner": "agent",
+          "agentHelp": "Agent can write the client code, caching and backoff, and check configuration.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s2"
+            ],
+            "note": "Endpoint, call frequency, 429 behaviour and One Call free allowance are all stated in the docs/FAQ. Fact-check: only partly supported by the source (Endpoint, 10-minute recommendation, and 429/blocking are quoted, but the daily call cap setting is only in the FAQ's supporting note and the 429 detail is loosely stated.)."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Verified email account",
+      "appliesTo": [
+        "api-key-instead-of-oauth"
+      ],
+      "detail": "An OpenWeather account with a verified email address is required to receive an API key.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "FAQ says to create an account and verify your email. Fact-check: only partly supported by the source (FAQ says to create an account and verify email to get a key, which supports the requirement, though 'required to receive' is slightly stronger than the quote.)."
+      }
+    },
+    {
+      "name": "Paid plan or subscription (optional)",
+      "appliesTo": [
+        "api-key-instead-of-oauth"
+      ],
+      "detail": "Free plan exists. One Call API 3.0 is a separate standalone subscription with the first 1,000 calls per day free. Higher volumes or other products need a paid plan.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2",
+          "s3"
+        ],
+        "note": "FAQ and pricing page describe the One Call subscription and the free tier. Fact-check: only partly supported by the source (FAQ supports One Call 3.0 standalone with 1,000 free calls; the pricing page quote is unrelated text and does not support the free plan claim, and higher volume needing paid plans is not quoted.)."
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "(none) API key only",
+      "sensitivity": "basic",
+      "note": "No OAuth scopes were found. Access is determined by the products included in your plan, and the key belongs to the developer's account, not to end users.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Docs say the API key is all you need and usage is pooled across the account's keys. Fact-check: only partly supported by the source (Key-only authentication and developer-account ownership are supported, but 'no OAuth scopes' and plan-based access are only loosely quoted.)."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "No OAuth means no per-end-user connections",
+      "howToHandle": "Use one developer-owned key server-side for all users, respecting plan limits. If users must use their own quota, have them paste their own key. Layer 3 (end-user tokens) does not apply.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Inferred from key-only authentication and usage pooled per account."
+      }
+    },
+    {
+      "issue": "Rate limits are shared across the account and exceeding them can block the key",
+      "howToHandle": "Cache responses, poll each location at most every 10 minutes, handle HTTP 429 with backoff, and set a daily cap on One Call API 3.0.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1",
+          "s2"
+        ],
+        "note": "Docs describe pooled usage, recommended frequency, blocking on overuse and daily caps. Fact-check: only partly supported by the source (Shared pooled usage, 10-minute recommendation and blocking are supported, but caching, backoff advice and daily cap guidance are not quoted.)."
+      }
+    },
+    {
+      "issue": "No technical support for third-party app integrations",
+      "howToHandle": "Treat the integration as self-supported and rely on the public docs.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Docs say OpenWeather does not provide technical support for using its key inside third-party applications."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Explain that OpenWeather uses API keys, not OAuth",
+    "Draft integration code with caching, backoff and 429 handling",
+    "Store and use the key as a secret in config",
+    "Test whether a key is active by retrying a call"
+  ],
+  "youMustDo": [
+    "Create the OpenWeather account and verify the email",
+    "Copy the API key from the API keys section",
+    "Add payment details if subscribing to a paid plan or exceeding One Call's free allowance"
+  ],
+  "unknowns": [
+    "Whether OpenWeather offers any OAuth 2.0 authorization server, client registration or redirect URI feature. Nothing was found, but no dedicated statement confirms it.",
+    "Exact per-minute call limits for each plan were not extracted.",
+    "Whether enterprise or professional plans need business verification or sales contact was not found.",
+    "Whether OpenWeather has a partner program was not checked."
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://openweathermap.org/appid",
+      "title": "How to start to work with Openweather API",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://openweathermap.org/faq",
+      "title": "Frequently Asked Questions",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://openweathermap.org/price",
+      "title": "Self-Service API Pricing",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://home.openweathermap.org/",
+      "title": "Automated probe of home.openweathermap.org (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

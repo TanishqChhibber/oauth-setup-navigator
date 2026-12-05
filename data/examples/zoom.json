@@ -1,0 +1,524 @@
+{
+  "slug": "zoom",
+  "appName": "Zoom",
+  "website": "https://zoom.us",
+  "developerPortalUrl": "https://developers.zoom.us/",
+  "category": "Video conferencing / Meetings & Phone",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "agent",
+  "verified": false,
+  "summary": {
+    "oneLiner": "Register a 'General app' on the Zoom App Marketplace; it works instantly for your own account, but any app used by external Zoom users must pass Zoom's two-phase review (operations plus security).",
+    "overallDifficulty": 4,
+    "confidence": "high"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s11",
+        "s12"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (Zoom), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A Zoom account where you are the account owner, an account admin, or hold the 'Zoom for developers' role",
+    "Public HTTPS redirect/callback URL for your integration (loopback is fine only for development)",
+    "Terms of Use, Privacy Policy, self-serve documentation and Support URL (for publishing)",
+    "A Technical Design document describing your app's architecture and scope use (for security review)"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Testing / own-account (private or beta)",
+      "whenToChoose": "Prototyping, or when only users within your own Zoom account will connect.",
+      "difficulty": 1,
+      "effort": {
+        "label": "15–30 min",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1",
+            "s2"
+          ],
+          "note": "Estimated from the short create-app and OAuth info configuration steps; no source gives a time."
+        }
+      },
+      "wait": {
+        "label": "None",
+        "evidence": {
+          "status": "sourced",
+          "sourceIds": [
+            "s3",
+            "s4"
+          ],
+          "note": "Private and beta apps, and apps for users within your own account, do not require review. Fact-check: only partly supported by the source (Sources say private/beta apps need no review, but 'None' waiting-on-provider is an inference not directly stated.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "t1",
+          "title": "Confirm you have the right Zoom role",
+          "detail": "You must be the account owner, an account admin, or have the **Zoom for developers** role. The Developer link only appears with the right permissions.",
+          "owner": "human",
+          "agentHelp": "Explain the role requirement and how to ask an admin to assign it.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Create a General app in the Zoom App Marketplace",
+          "detail": "Sign in to marketplace.zoom.us, click **Developer** in the lower-left navigation, then **Develop > Build an app**. Select **General app** and click **Create**. Do not choose Server-to-Server OAuth; that is for managing your own account, not end-user connections.",
+          "owner": "human",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "t3",
+          "title": "Choose how the app is managed and set the app name",
+          "detail": "On Basic Info, enter the app name and under 'Select how the app is managed' pick Admin-managed or User-managed. The choice affects the features and scopes available.",
+          "owner": "human",
+          "agentHelp": "Recommend which management type suits your use case.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "t4",
+          "title": "Set the OAuth redirect URL and allow list",
+          "detail": "In OAuth Information, enter the **OAuth Redirect URL** (required) and add it to the **OAuth allow list** (required), as either a full callback URL or a base URL with no path or query. Optionally enable Strict Mode (exact match) and Subdomain Check. Loopback/dev endpoints are OK for development only.",
+          "owner": "human",
+          "agentHelp": "Generate the exact callback URL and allow-list entries for your integration.",
+          "estTime": "10 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s2"
+            ],
+            "note": "Fact-check: only partly supported by the source (Required fields, base URL format, and Strict Mode are quoted, but Subdomain Check and the 'full callback URL' option are only loosely covered.)."
+          }
+        },
+        {
+          "id": "t5",
+          "title": "Add scopes with descriptions",
+          "detail": "On the Scopes page click Add Scopes and fill in a Scope Description for each. Request only what you need; adding a scope is a request to the Security Review team.",
+          "owner": "human",
+          "agentHelp": "Draft scope descriptions and identify the minimum scopes for your features.",
+          "estTime": "15 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s3"
+            ],
+            "note": "Fact-check: only partly supported by the source (Add Scopes and Scope Description and Security Review request are quoted; the request-only-what-you-need advice is an inference.)."
+          }
+        },
+        {
+          "id": "t6",
+          "title": "Copy development client ID and secret",
+          "detail": "Client ID and secret are generated automatically on the Basic Info page. Development credentials differ from production credentials.",
+          "owner": "human",
+          "agentHelp": "Show how to store them as environment variables and plug them into the integration code.",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Fact-check: only partly supported by the source (Auto-generated credentials and dev/production difference are quoted, but the Basic Info page location is not stated in the quote.)."
+          }
+        },
+        {
+          "id": "t7",
+          "title": "Share via beta/authorization URL within your account",
+          "detail": "Beta sharing is restricted to members of your own Zoom account via an authorization URL. Beta apps cannot be published to the Marketplace.",
+          "owner": "human",
+          "estTime": "5 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-reviewed",
+      "name": "Public or unlisted (external Zoom users)",
+      "whenToChoose": "When Zoom users outside your own account need to connect, whether listed or unlisted.",
+      "difficulty": 4,
+      "effort": {
+        "label": "1–3 days of active work (estimate)",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s3",
+            "s4"
+          ],
+          "note": "Inferred from required docs, policies, Technical Design and review back-and-forth; no source gives an effort figure."
+        }
+      },
+      "wait": {
+        "label": "Unknown — Zoom says submissions get a response within 5 business days; a staff forum reply says security review is best case under 1–2 weeks",
+        "evidence": {
+          "status": "sourced",
+          "sourceIds": [
+            "s5",
+            "s6",
+            "s3"
+          ],
+          "note": "The 5-business-day figure is a response time, not end-to-end approval. Duration varies and is shorter for well-scoped apps with a clear test plan. The forum thread is undated. Fact-check: only partly supported by the source (The 5-business-day figure is only a submission response time and the 1–2 week forum claim is a single best-case staff reply; 'Unknown' status is reasonable.)."
+        }
+      },
+      "steps": [
+        {
+          "id": "p1",
+          "title": "Build and test the app on development credentials",
+          "detail": "Complete the steps in the testing path first (General app, redirect URL, allow list, scopes).",
+          "owner": "human",
+          "agentHelp": "Help finalize the integration code and verify the OAuth config.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s2"
+            ],
+            "note": "Fact-check: only partly supported by the source (Dev credentials and redirect/allow list requirements are quoted, but the 'complete steps first' sequencing is an inference.)."
+          }
+        },
+        {
+          "id": "p2",
+          "title": "Minimize scopes and write scope justifications",
+          "detail": "The security review evaluates OAuth scopes for minimum necessity and may ask you to remove unused or inappropriate scopes. Remove anything unneeded.",
+          "owner": "agent",
+          "agentHelp": "Audit the code for scopes in use and draft scope descriptions.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3",
+              "s1"
+            ]
+          }
+        },
+        {
+          "id": "p3",
+          "title": "Prepare legal and support content",
+          "detail": "Provide a Terms of Use, Privacy Policy, self-serve documentation and a Support URL, as required by the Marketplace Developer Agreement.",
+          "owner": "agent",
+          "agentHelp": "Draft the privacy policy, terms and docs for you to review and host.",
+          "estTime": "1–3 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s4"
+            ]
+          }
+        },
+        {
+          "id": "p4",
+          "title": "Write the Technical Design submission and test plan",
+          "detail": "Security review requires a Technical Design submission. A clear test plan speeds testing. Apps are tested against the OWASP Top 10, least-privilege checks, web scanning and vulnerable-library checks.",
+          "owner": "agent",
+          "agentHelp": "Draft the technical design and test plan, and check the app against OWASP Top 10 items.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s3"
+            ]
+          }
+        },
+        {
+          "id": "p5",
+          "title": "Switch to production credentials and submit for review",
+          "detail": "Use production credentials, complete listing info, and submit. Phase one is Marketplace Operations review (metadata, usability, compliance); phase two is a Security Audit and focused security test on Zoom scopes. You can still limit installs to specific users, domains or organizations.",
+          "owner": "human",
+          "agentHelp": "Prepare a pre-submission checklist.",
+          "estTime": "1 hour",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s3",
+              "s4"
+            ]
+          }
+        },
+        {
+          "id": "p6",
+          "title": "Respond to review feedback",
+          "detail": "Fix issues raised by operations and security reviewers and resubmit. A Zoom staff forum reply cites a 72-hour response SLA per submission.",
+          "owner": "human",
+          "agentHelp": "Help diagnose feedback and propose fixes.",
+          "estTime": "Varies",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s6"
+            ],
+            "note": "Forum report, not official docs. Fact-check: only partly supported by the source (The 72-hour SLA is quoted from a forum reply, but the response-to-feedback process is only loosely supported.)."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "Zoom role (owner, admin or 'Zoom for developers')",
+      "appliesTo": [
+        "testing",
+        "public-reviewed"
+      ],
+      "detail": "Needed to see the Developer link and create apps.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ]
+      }
+    },
+    {
+      "name": "OAuth redirect URL and allow list",
+      "appliesTo": [
+        "testing",
+        "public-reviewed"
+      ],
+      "detail": "Both required. Loopback and dev endpoints should not be used in production and may be rejected in review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ]
+      }
+    },
+    {
+      "name": "Marketplace review (operations + security)",
+      "appliesTo": [
+        "public-reviewed"
+      ],
+      "detail": "Public and unlisted apps undergo a dedicated review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3",
+          "s4"
+        ]
+      }
+    },
+    {
+      "name": "Technical Design submission",
+      "appliesTo": [
+        "public-reviewed"
+      ],
+      "detail": "Required for security review.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ]
+      }
+    },
+    {
+      "name": "Terms of Use, Privacy Policy, documentation and Support URL",
+      "appliesTo": [
+        "public-reviewed"
+      ],
+      "detail": "Required for published apps under the Marketplace Developer Agreement.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s4"
+        ]
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "All Zoom scopes (General app)",
+      "sensitivity": "unknown",
+      "note": "Adding any scope is a request to the Zoom Security Review team, which may reject unnecessary scopes. Per-scope sensitivity classification was not researched.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1",
+          "s3"
+        ],
+        "note": "Fact-check: only partly supported by the source (Scope-request and rejection behavior is quoted; the claim that All Zoom scopes status is unknown is a note about research gaps.)."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Security review adds a long, uncertain wait for external users",
+      "howToHandle": "Use well-defined minimal scopes, a clear test plan and complete listing content; start review early and plan for weeks.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3",
+          "s5",
+          "s6"
+        ],
+        "note": "Fact-check: only partly supported by the source (Shorter testing with clear scopes and plan is quoted, but 'plan for weeks' extrapolates from a single forum best-case.)."
+      }
+    },
+    {
+      "issue": "Redirect URI restrictions for production are not fully documented (https requirement, localhost, wildcards)",
+      "howToHandle": "Use an exact public HTTPS callback URL and register it in the allow list; consider Strict Mode.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "Docs say loopback may be rejected in review and show no wildcards; https requirement not stated in the excerpt."
+      }
+    },
+    {
+      "issue": "Rate limits are account-level and plan-dependent",
+      "howToHandle": "Design for HTTP 429 with backoff; limits are shared by all apps on the account, and Free-tier limits are the lowest.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s7"
+        ],
+        "note": "Fact-check: only partly supported by the source (Account-level sharing, plan dependence, and 429 are quoted; backoff advice and Free-tier lowest status are only partly supported.)."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Explain the console path and required role",
+    "Generate redirect URLs and allow-list values",
+    "Audit and minimize scopes and draft scope descriptions",
+    "Draft privacy policy, terms, documentation, Technical Design and test plan",
+    "Check the app against OWASP Top 10 items before submission"
+  ],
+  "youMustDo": [
+    "Sign in to the Zoom Marketplace and create the General app",
+    "Copy and safely store the client ID and secret",
+    "Host legal pages and a support URL",
+    "Submit the app for review and respond to reviewers",
+    "Accept the Marketplace Developer Agreement"
+  ],
+  "unknowns": [
+    "Which scopes are sensitive or restricted (scope overview page not reviewed)",
+    "Whether https is strictly required for production redirect URIs and whether localhost or wildcards are allowed",
+    "Whether business or identity verification is required",
+    "Whether any partner program, paid plan or sales contact is required for OAuth access (nothing official found)",
+    "Current end-to-end review time; only a 5-business-day response figure and an undated forum thread were found",
+    "Whether regional (e.g. EU) requirements affect submission",
+    "Whether the probe's lack of a login redirect means anything: it was inconclusive about login requirements for app creation"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.zoom.us/docs/integrations/create/",
+      "title": "Create an OAuth app - Integrations - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.zoom.us/docs/build-flow/basic-info/oauth-info.md",
+      "title": "OAuth Information - Build Flow - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process/",
+      "title": "App Review Process - Distribute - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://developers.zoom.us/docs/distribute/",
+      "title": "App distribution - Distribute - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://developers.zoom.us/blog/how-long-does-app-review-take/",
+      "title": "How long does the App Review Process take? - Zoom Developer Blog",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://devforum.zoom.us/t/zoom-security-review-approximated-time/111253",
+      "title": "Zoom Security Review Approximated Time - Zoom Developer Forum",
+      "type": "forum",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://developers.zoom.us/docs/api/rate-limits/",
+      "title": "Rate limits - API - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://developers.zoom.us/docs/integrations/oauth.md",
+      "title": "OAuth - Zoom Developer Docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s9",
+      "url": "https://www.activepieces.com/blog/zoom-api-authentication-and-rate-limits-for-developers",
+      "title": "Zoom API Authentication and Rate Limits for Developers",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s10",
+      "url": "https://developers.zoom.us/docs/integrations/create/",
+      "title": "Automated probe of developers.zoom.us (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s11",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s12",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}

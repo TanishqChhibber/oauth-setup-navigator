@@ -47,7 +47,7 @@ When you're done researching, reply with ONLY a JSON object (no prose before or 
   "canonicalName": string,          // e.g. "Slack"
   "website": string,                // homepage URL, "" if unknown
   "developerPortalUrl": string,     // "" if unknown
-  "appCreationUrl": string,         // URL of the page where an OAuth app is created, "" if unknown
+  "appCreationUrl": string,         // the CONSOLE/dashboard URL where an OAuth app is created (e.g. https://github.com/settings/applications/new), never a documentation page; "" if unknown
   "category": string,               // e.g. "Team chat", "" if unknown
   "oauthStatus": "found" | "not_found" | "unclear",
   "facts": [{ "claim": string, "sourceUrl": string, "sourceTitle": string, "quote": string, "sourceType": "official_docs" | "official_policy" | "developer_console" | "forum" | "blog" | "other" }],

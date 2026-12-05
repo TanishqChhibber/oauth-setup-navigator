@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { validateGuide, sanitizeAgentGuide, type Guide } from "../lib/schema";
 
-const dirs = ["data/guides", "data/generated", "data/agent-baseline"];
+const dirs = ["data/guides", "data/generated", "data/agent-baseline", "data/examples"];
 let failed = 0;
 let checked = 0;
 

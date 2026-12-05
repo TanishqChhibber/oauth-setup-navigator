@@ -1,6 +1,6 @@
 import { hostFromInput, queryToSlug } from "../slug";
 import type { Guide } from "../schema";
-import { getGeneratedGuide } from "./store";
+import { getGeneratedGuideWithOrigin } from "./store";
 
 export const CACHE_DAYS = 7;
 
@@ -24,8 +24,11 @@ export async function normalize(
 
   let cached: Guide | null = null;
   if (!opts.force) {
-    const existing = await getGeneratedGuide(slug);
-    if (existing && ageInDays(existing.lastChecked) < CACHE_DAYS) cached = existing;
+    const existing = await getGeneratedGuideWithOrigin(slug);
+    // Committed examples are always served (they're part of the library); stored ones for 7 days.
+    if (existing && (existing.origin === "example" || ageInDays(existing.guide.lastChecked) < CACHE_DAYS)) {
+      cached = existing.guide;
+    }
   }
   return { query: host ? `${query} (website: ${host})` : query, slug, host, cached };
 }

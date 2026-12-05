@@ -1,0 +1,446 @@
+{
+  "slug": "hubspot",
+  "appName": "HubSpot",
+  "website": "https://www.hubspot.com",
+  "developerPortalUrl": "https://developers.hubspot.com",
+  "category": "CRM / marketing & sales platform",
+  "lastChecked": "2026-12-05",
+  "oauthStatus": "found",
+  "generatedBy": "agent",
+  "verified": false,
+  "summary": {
+    "oneLiner": "Create a HubSpot OAuth app as a developer-platform project (legacy public apps can no longer be created). Use it immediately with an allowlist of accounts, or list it in the Marketplace after a manual review with real installs.",
+    "overallDifficulty": 3,
+    "confidence": "high"
+  },
+  "needOwnApp": {
+    "managedAuthLikely": "yes",
+    "reasonsYouNeedYourOwn": [
+      "You need your own app name on the OAuth consent screen (white-labeling the Connect Link alone doesn't change the provider's consent screen).",
+      "You need scopes beyond what Composio's managed app is set up to request.",
+      "You're hitting provider rate limits: some limits apply per OAuth app, and a managed app shares them with other Composio customers.",
+      "You need faster polling triggers.",
+      "You're connecting to a custom instance (e.g. a private Salesforce subdomain)."
+    ],
+    "evidence": {
+      "status": "sourced",
+      "sourceIds": [
+        "s8",
+        "s9"
+      ],
+      "note": "Listed in Composio's managed OAuth directory (HubSpot), checked 2026-12-05. A Composio-managed app works in production. Its OAuth app is shared with other Composio customers, so you may run into shared provider rate limits as usage grows. If none of the reasons below apply, you can likely skip this guide."
+    }
+  },
+  "prerequisites": [
+    "A HubSpot developer account (third-party guide; pre-2026 flow, so confirm in current docs)",
+    "HubSpot CLI and a local project (hs project create) for the new developer platform",
+    "An HTTPS redirect URL (http://localhost is allowed for testing)",
+    "An app logo (png, jpeg, gif or bmp)",
+    "For Marketplace listing: a public website, at least 3 unaffiliated production installs, and support/documentation URLs"
+  ],
+  "paths": [
+    {
+      "id": "testing",
+      "name": "Allowlisted / private OAuth install (no review)",
+      "whenToChoose": "Building and testing, or serving a known set of HubSpot accounts without Marketplace listing.",
+      "difficulty": 2,
+      "effort": {
+        "label": "1–3 hours",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "Estimate based on the config-file project setup; no source gives a time."
+        }
+      },
+      "wait": {
+        "label": "None (no review described for private distribution)",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s1"
+          ],
+          "note": "The docs describe allowlisted installation without any review step, but the setup page was not fully read."
+        }
+      },
+      "steps": [
+        {
+          "id": "t1",
+          "title": "Set up a HubSpot developer account and CLI project",
+          "detail": "Sign in at https://developers.hubspot.com, install the HubSpot CLI and run `hs project create` to scaffold a project containing the app config file.",
+          "owner": "human",
+          "agentHelp": "Can supply the CLI commands and a starter project layout.",
+          "estTime": "20 min",
+          "evidence": {
+            "status": "inferred",
+            "sourceIds": [
+              "s1",
+              "s6"
+            ],
+            "note": "The notes say the new platform is mainly CLI/project-based, and that a developer account is required (third-party source). The exact UI was not confirmed."
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Write the app config with distribution 'private' and auth type 'oauth'",
+          "detail": "Set a name, a logo, `distribution: private` and the auth type `oauth` in the app config. Add at least one HTTPS redirect URL (`http://localhost` is allowed for testing). List scopes in `requiredScopes`, `optionalScopes` and `conditionallyRequiredScopes`. Add `permittedUrls.fetch` with https://api.hubapi.com.",
+          "owner": "agent",
+          "agentHelp": "Can draft and validate the config file.",
+          "estTime": "20 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "Config fields as documented. Fact-check: only partly supported by the source (Quotes support distribution, auth type, redirect URL rules, the three scope arrays and permittedUrls; the app name and logo requirement are only loosely covered and 'config' details are inferred.)."
+          }
+        },
+        {
+          "id": "t3",
+          "title": "Deploy the project and allowlist accounts",
+          "detail": "Upload the project, then configure the multi-account allowlist in the project settings. Single-account installs use auth type `static` instead of OAuth.",
+          "owner": "human",
+          "agentHelp": "Can explain the options.",
+          "estTime": "20 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1"
+            ],
+            "note": "The allowlist is configured in project settings. Fact-check: only partly supported by the source (Quotes support the allowlist in project settings and static auth for single accounts, but do not explicitly describe the 'upload the project' step.)."
+          }
+        },
+        {
+          "id": "t4",
+          "title": "Locate the client ID and secret and complete an install",
+          "detail": "Find the app's client ID and client secret, send a test account through the install URL, then exchange the `code` for tokens using the redirect URL, client ID and secret. The docs fetched only describe where credentials are found for legacy apps.",
+          "owner": "human",
+          "agentHelp": "Can write the token exchange code.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "inferred",
+            "sourceIds": [
+              "s2"
+            ],
+            "note": "The token exchange inputs are from the legacy docs. The location of the credentials in the new platform was not verified."
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-marketplace",
+      "name": "Public via HubSpot Marketplace listing",
+      "whenToChoose": "You need any HubSpot customer to be able to install your app.",
+      "difficulty": 3,
+      "effort": {
+        "label": "1–3 days (config, listing content, getting 3 installs)",
+        "evidence": {
+          "status": "inferred",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "Estimated from the listing requirements."
+        }
+      },
+      "wait": {
+        "label": "Initial review within 10 business days; feedback process up to ~60 days",
+        "evidence": {
+          "status": "sourced",
+          "sourceIds": [
+            "s4"
+          ],
+          "note": "Official figures. Real-world times were not verified."
+        }
+      },
+      "steps": [
+        {
+          "id": "p1",
+          "title": "Set distribution to 'marketplace' with OAuth auth",
+          "detail": "Set `distribution: marketplace` and the auth type `oauth` in the app config. Request only the scopes the app actually uses, because it must use all scopes it requests at install.",
+          "owner": "agent",
+          "agentHelp": "Can draft the config and check that scopes match the code.",
+          "estTime": "30 min",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s4"
+            ],
+            "note": "Config and scope-usage rules."
+          }
+        },
+        {
+          "id": "p2",
+          "title": "Get at least three active, unique production installs",
+          "detail": "Installs must come from production accounts unaffiliated with you.",
+          "owner": "human",
+          "agentHelp": "Can draft outreach and install instructions.",
+          "estTime": "Varies",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s4"
+            ],
+            "note": "Minimum install count requirement."
+          }
+        },
+        {
+          "id": "p3",
+          "title": "Prepare support/documentation URLs and allowlist the crawler",
+          "detail": "Provide HTTPS supportUrl, documentationUrl and supportEmail. Allowlist the user agent `HubSpot Crawler` on your website before submitting.",
+          "owner": "agent",
+          "agentHelp": "Can draft the docs and check the site for blockers.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s1",
+              "s4"
+            ],
+            "note": "Support fields and crawler recommendation. Fact-check: only partly supported by the source (Quotes support supportEmail/documentationUrl/supportUrl fields must use HTTPS and crawler allowlisting, though 'before submitting' is supported only by the listing quote.)."
+          }
+        },
+        {
+          "id": "p4",
+          "title": "Submit the app listing for review",
+          "detail": "Submit the listing. The HubSpot Ecosystem Quality team reviews it manually and rejects it if it does not meet the criteria. Address any feedback.",
+          "owner": "human",
+          "agentHelp": "Can draft the listing copy and review responses.",
+          "estTime": "1–2 hours",
+          "evidence": {
+            "status": "sourced",
+            "sourceIds": [
+              "s4"
+            ],
+            "note": "Manual review process."
+          }
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "HTTPS redirect URL",
+      "appliesTo": [
+        "testing",
+        "public-marketplace"
+      ],
+      "detail": "At least one redirect URL is required and it must use HTTPS. http://localhost is allowed for testing.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Documented."
+      }
+    },
+    {
+      "name": "App logo and name",
+      "appliesTo": [
+        "testing",
+        "public-marketplace"
+      ],
+      "detail": "The app config requires a name and a logo in png, jpeg, gif or bmp format.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1"
+        ],
+        "note": "Documented."
+      }
+    },
+    {
+      "name": "Three unaffiliated production installs",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "At least three active, unique installs from production accounts.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s4"
+        ],
+        "note": "Documented."
+      }
+    },
+    {
+      "name": "Manual Marketplace review",
+      "appliesTo": [
+        "public-marketplace"
+      ],
+      "detail": "Reviewed by the HubSpot Ecosystem Quality team.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s4"
+        ],
+        "note": "Documented."
+      }
+    },
+    {
+      "name": "Developer account",
+      "appliesTo": [
+        "testing",
+        "public-marketplace"
+      ],
+      "detail": "A HubSpot developer account is needed. The source is a third-party guide describing the earlier flow.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s6"
+        ],
+        "note": "Third-party blog describing the pre-2026 flow. Fact-check: only partly supported by the source (Blog quote says a developer account is required for a public app, but it describes an older flow and is a third-party source.)."
+      }
+    }
+  ],
+  "scopesNotes": [
+    {
+      "scope": "crm.objects.contacts.read / crm.objects.contacts.write",
+      "sensitivity": "basic",
+      "note": "Example scopes from the config docs. The required scopes for each endpoint are listed in its API reference.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s1",
+          "s3"
+        ],
+        "note": "Example config and scopes page. Fact-check: only partly supported by the source (Config example shows these scopes and the scopes page says endpoint scopes are in API references, but 'basic' classification is not in the sources.)."
+      }
+    },
+    {
+      "scope": "CRM sensitive-data scopes (e.g. crm.objects.appointments.sensitive.read)",
+      "sensitivity": "unknown",
+      "note": "These need an Enterprise account in the installing portal. No separate scope-level review policy was found, so they are not classified as restricted.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s3"
+        ],
+        "note": "Enterprise tier requirement. Fact-check: only partly supported by the source (Enterprise requirement is supported, but the claim that no restricted classification exists rests on absence of evidence and is not directly sourced.)."
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Legacy public apps can no longer be created (since June 23, 2026)",
+      "howToHandle": "Use the new developer platform (projects and app config). Ignore older tutorials that use the legacy UI.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s2"
+        ],
+        "note": "Documented."
+      }
+    },
+    {
+      "issue": "Marketplace rate limit of 110 requests per 10 seconds per installing account (excluding CRM Search)",
+      "howToHandle": "Add backoff and batching in your integration code. Limits also vary with the installing account's subscription.",
+      "evidence": {
+        "status": "sourced",
+        "sourceIds": [
+          "s5"
+        ],
+        "note": "Documented. Fact-check: only partly supported by the source (Rate limit and subscription dependence are supported, but the backoff and batching advice is an unsourced recommendation.)."
+      }
+    },
+    {
+      "issue": "Initial installs must come from unaffiliated accounts",
+      "howToHandle": "Start by distributing through the allowlist, then recruit design partners for the three installs.",
+      "evidence": {
+        "status": "inferred",
+        "sourceIds": [
+          "s1",
+          "s4"
+        ],
+        "note": "Combines the allowlist option with the install requirement."
+      }
+    }
+  ],
+  "agentCanDo": [
+    "Draft the app config file and check scopes against code",
+    "Write the token exchange and refresh code",
+    "Draft listing copy, support docs and a privacy policy",
+    "Provide CLI commands and check website crawl readiness"
+  ],
+  "youMustDo": [
+    "Log in to HubSpot and create the developer account and project",
+    "Deploy the project and manage the allowlist",
+    "Retrieve the client ID and secret",
+    "Recruit three unaffiliated installs",
+    "Submit the Marketplace listing and respond to reviewers"
+  ],
+  "unknowns": [
+    "Exact console path and field names for the app in the UI (appCreationUrl was not found)",
+    "Where the client ID and secret are displayed on the new platform",
+    "Whether unlisted/allowlisted apps have an install cap or can serve the public",
+    "Whether business verification, partner program membership or fees are required",
+    "Real-world review times beyond the official 10 business day and 60 day figures",
+    "Whether the Marketplace requires a separate security review"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+      "title": "App configuration - HubSpot docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s2",
+      "url": "https://developers.hubspot.com/docs/apps/legacy-apps/public-apps/overview",
+      "title": "Legacy public apps - HubSpot docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s3",
+      "url": "https://developers.hubspot.com/docs/guides/apps/authentication/scopes",
+      "title": "Scopes - HubSpot docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s4",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "title": "App listing requirements in the HubSpot Marketplace - HubSpot docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s5",
+      "url": "https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines",
+      "title": "API usage guidelines and limits - HubSpot docs",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s6",
+      "url": "https://composio.dev/auth/hubspot",
+      "title": "How to connect HubSpot to Composio with your own OAuth app",
+      "type": "blog",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s7",
+      "url": "https://developers.hubspot.com",
+      "title": "Automated probe of developers.hubspot.com (no login attempted)",
+      "type": "developer_console",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s8",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio docs: Managed OAuth apps",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s9",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Composio docs: Managed vs custom auth",
+      "type": "official_docs",
+      "accessedAt": "2026-12-05"
+    }
+  ]
+}
