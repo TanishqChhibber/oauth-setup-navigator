@@ -370,11 +370,14 @@
     },
     {
       "scope": "gmail.send",
-      "sensitivity": "unknown",
-      "note": "Not verified from official sources. A blog lists it as a sensitive scope. Check Google's scope list.",
+      "sensitivity": "sensitive",
+      "note": "Listed under Sensitive scopes in Google's Gmail API scope table (\"Send email on your behalf\"). Public apps need sensitive-scope verification.",
       "evidence": {
-        "status": "unknown",
-        "note": "No official classification was fetched."
+        "status": "sourced",
+        "sourceIds": [
+          "s12"
+        ],
+        "note": "Checked against Google's Gmail scope list on 2026-12-06; the agent had marked it unknown."
       }
     },
     {
@@ -526,6 +529,13 @@
       "title": "Composio docs: Managed vs custom auth",
       "type": "official_docs",
       "accessedAt": "2026-12-05"
+    },
+    {
+      "id": "s12",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Choose Gmail API scopes | Google for Developers",
+      "type": "official_docs",
+      "accessedAt": "2026-12-06"
     }
   ]
 }

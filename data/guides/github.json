@@ -33,7 +33,7 @@
   },
   "prerequisites": [
     "A GitHub account (personal, or organization admin access if the app should be org-owned)",
-    "A callback URL for your integration (one per OAuth app)",
+    "One or more callback URLs for your integration (up to 10 per OAuth app)",
     "A homepage URL for the app",
     "A secure place to store the client secret"
   ],
@@ -41,7 +41,7 @@
     {
       "id": "testing",
       "name": "Testing / personal development",
-      "whenToChoose": "Use while building and testing, or for a dev environment. Register a separate OAuth app per environment because each app has a single callback URL.",
+      "whenToChoose": "Use while building and testing, or for a dev environment. A separate OAuth app per environment keeps secrets apart, though one app can hold up to 10 callback URLs.",
       "difficulty": 1,
       "effort": {
         "label": "10–15 min",
@@ -85,7 +85,7 @@
         {
           "id": "testing-register",
           "title": "Register a new OAuth app",
-          "detail": "Click **New OAuth App** (or **Register a new application** if this is your first app). Fill in **Application name**, **Homepage URL**, optional **Application description** and **Authorization callback URL**. Callback URL must be a single URL; OAuth apps do not support multiple callback URLs. Optionally tick **Enable Device Flow** if needed. Click **Register application**. Personal accounts or orgs can own up to 100 OAuth apps.",
+          "detail": "Click **New OAuth App** (or **Register a new application** if this is your first app). Fill in **Application name**, **Homepage URL**, optional **Application description** and **Authorization callback URL**. You can enter up to 10 callback URLs (click **Add callback URL** for more). Optionally tick **Enable Device Flow** if needed. Click **Register application**. Personal accounts or orgs can own up to 100 OAuth apps.",
           "owner": "human",
           "agentHelp": "Agent can draft the app name, description and callback URL values and check them for typos.",
           "estTime": "5 min",
@@ -295,7 +295,7 @@
         "testing",
         "public-basic"
       ],
-      "detail": "The registration form requires an application name, homepage URL and a single authorization callback URL.",
+      "detail": "The registration form requires an application name, homepage URL and at least one authorization callback URL (up to 10).",
       "evidence": {
         "status": "sourced",
         "sourceIds": [
@@ -483,7 +483,7 @@
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
       "title": "Creating an OAuth app - GitHub Docs",
       "type": "official_docs",
-      "accessedAt": "2026-12-05"
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "s2",

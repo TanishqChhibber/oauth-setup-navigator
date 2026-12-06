@@ -2,7 +2,9 @@
 
 Look up any app and find out how hard it is to get your own OAuth app for it set up and approved: your active effort, the time you'll wait on the provider, what's required, what blocks people, and which steps an agent can do for you. Apps outside the library are researched live by an agent, which streams its progress and produces a shareable guide in about 80 seconds.
 
-**Live demo:** https://oauth-setup-navigator.vercel.app · **Screenshot:** `TODO: add screenshot`
+**Live demo:** https://oauth-setup-navigator.vercel.app
+
+![Home page](docs/home.png)
 
 On the live demo, try a library guide (`/guides/google`, `/guides/slack`, `/guides/github`, `/guides/linkedin`), an agent-generated one (`/guides/zoom`, `/guides/hubspot`, `/guides/calendly`), or type an unfamiliar app on the home page and watch it being researched.
 
@@ -48,12 +50,12 @@ Models: `claude-sonnet-5-5` for research and drafting, `claude-haiku-5-5` for fa
 
 See the **`/verification`** page in the app ([source](app/verification/page.tsx), data in [`data/verification.json`](data/verification.json)). It holds:
 
-- **Hand tests** of GitHub, Slack, Google and LinkedIn in the real consoles. The agent's untouched output is kept in [`data/agent-baseline/`](data/agent-baseline/), and the library guides in [`data/guides/`](data/guides/) are the corrected versions.
+- **Documentation checks** of a sample of the agent's claims for GitHub, Slack, Google and LinkedIn (console tests are listed as next steps). The agent's untouched output is kept in [`data/agent-baseline/`](data/agent-baseline/), and the library guides in [`data/guides/`](data/guides/) are the corrected versions.
 - **An agent-vs-reality table** of specific claims (e.g. Google testing-mode limits, `gmail.send` sensitivity, LinkedIn's Company Page requirement) with verdicts.
 - **What couldn't be verified** and why (e.g. real Google verification turnaround needs a real submission and weeks).
 - **Every real agent run**: time, cost, claims checked and downgraded.
 
-`TODO: summarize hand-testing results here once done.`
+**Status of verification.** The agent cannot log in to provider consoles, and I haven't run these setups end to end yet. Instead I compared specific claims from the agent's untouched output with the providers' official documentation (checked 6 Dec 2026). **Matches:** Google's 100-test-user cap and 7-day authorization expiry; Slack Marketplace review durations and the 10-active-workspace requirement. **Corrected:** `gmail.send` is listed by Google as a Sensitive scope (the agent had marked it unknown); GitHub OAuth apps accept up to 10 callback URLs (the agent said a single one). **Not verified:** the real Google verification turnaround, Slack Marketplace review itself, LinkedIn's auto-approval of self-serve products, and console navigation. Console testing of the four library apps is the next step. Details are on `/verification`.
 
 Agent runs on unfamiliar apps and edge cases:
 

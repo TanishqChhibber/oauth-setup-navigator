@@ -1,7 +1,7 @@
 {
   "_howToEdit": "Fill every \"TODO: fill after testing\" after you do the step yourself. verdict is one of: correct, wrong, missed, partially, pending. Screenshots go in public/verification/ and are listed by path, e.g. \"/verification/github-new-oauth-app.png\". Entries still marked TODO are shown as Pending on the page, never as results.",
-  "lastUpdated": "2026-12-05",
-  "summary": "TODO: fill after testing (2–3 sentences: what you tested, the headline of what the agent got right and wrong).",
+  "lastUpdated": "2026-12-06",
+  "summary": "No console tests yet. On 2026-12-06 a sample of claims from the agent's untouched output was checked against the providers' official documentation. Matches: Google's 100 test-user cap and 7-day authorization expiry; Slack Marketplace's 10-active-workspace requirement and review durations. Corrected: gmail.send is a Sensitive scope (the agent said unknown); GitHub OAuth apps accept up to 10 callback URLs (the agent said a single one). Console testing of the four library apps is the next step.",
   "agentRuns": [
     {
       "slug": "github",
@@ -116,37 +116,37 @@
     {
       "app": "GitHub",
       "slug": "github",
-      "date": "TODO: fill after testing",
-      "whatIDid": "TODO: fill after testing (e.g. created an OAuth app under Settings > Developer settings, set the callback URL, generated a secret, ran the authorize flow)",
-      "observed": "TODO: fill after testing",
-      "agentHelped": "TODO: fill after testing (what an agent, e.g. a browser agent, could do here, and where you had to take over)",
+      "date": "not yet",
+      "whatIDid": "Not run in a console yet. Claims for this app were checked against official documentation only (see the table below).",
+      "observed": "TODO: console test not done yet",
+      "agentHelped": "Next step: Register an OAuth app under Settings > Developer settings, add two callback URLs, generate a secret and run the authorize flow.",
       "screenshots": []
     },
     {
       "app": "Slack",
       "slug": "slack",
-      "date": "TODO: fill after testing",
-      "whatIDid": "TODO: fill after testing",
-      "observed": "TODO: fill after testing",
-      "agentHelped": "TODO: fill after testing",
+      "date": "not yet",
+      "whatIDid": "Not run in a console yet. Claims for this app were checked against official documentation only (see the table below).",
+      "observed": "TODO: console test not done yet",
+      "agentHelped": "Next step: Create an app from scratch, check Basic Information for the client ID/secret, and open Manage Distribution to see which checks it lists.",
       "screenshots": []
     },
     {
       "app": "Google (Gmail / Workspace)",
       "slug": "google",
-      "date": "TODO: fill after testing",
-      "whatIDid": "TODO: fill after testing (e.g. created a Cloud project, configured Branding/Audience/Data Access, created a Web client, added a test user)",
-      "observed": "TODO: fill after testing",
-      "agentHelped": "TODO: fill after testing",
+      "date": "not yet",
+      "whatIDid": "Not run in a console yet. Claims for this app were checked against official documentation only (see the table below).",
+      "observed": "TODO: console test not done yet",
+      "agentHelped": "Next step: Create a Cloud project, configure Branding/Audience/Data Access, add gmail.send and a test user, and authorize once.",
       "screenshots": []
     },
     {
       "app": "LinkedIn",
       "slug": "linkedin",
-      "date": "TODO: fill after testing",
-      "whatIDid": "TODO: fill after testing",
-      "observed": "TODO: fill after testing",
-      "agentHelped": "TODO: fill after testing",
+      "date": "not yet",
+      "whatIDid": "Not run in a console yet. Claims for this app were checked against official documentation only (see the table below).",
+      "observed": "TODO: console test not done yet",
+      "agentHelped": "Next step: Start Create app at linkedin.com/developers/apps to see the required fields, then request the two self-serve products.",
       "screenshots": []
     }
   ],
@@ -157,8 +157,8 @@
       "claim": "Registration form fields",
       "agentSaid": "Fill in Application name, Homepage URL and a single Authorization callback URL.",
       "howToCheck": "Open Settings > Developer settings > OAuth apps > New OAuth App.",
-      "reality": "TODO: fill after testing",
-      "verdict": "pending"
+      "reality": "Docs (checked 2026-12-06): the form takes Application name, Homepage URL, optional description and Authorization callback URL, and \"You can enter up to 10 callback URLs.\" Fields right, \"single\" wrong. Source: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "verdict": "partially"
     },
     {
       "app": "GitHub",
@@ -202,8 +202,8 @@
       "claim": "Marketplace prerequisites",
       "agentSaid": "Needs 10+ active workspace installs before submitting; review up to 10 business days preliminary, up to 10 weeks functional.",
       "howToCheck": "Read the Marketplace submission page in the app dashboard (don't submit).",
-      "reality": "TODO: fill after testing",
-      "verdict": "pending"
+      "reality": "Review guide (checked 2026-12-06): app must be installed on 10 or more active workspaces (used in the past 28 days); preliminary review takes up to 10 business days, functional review up to 10 weeks. Source: https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "verdict": "correct"
     },
     {
       "app": "Google",
@@ -211,8 +211,8 @@
       "claim": "Testing-mode limits",
       "agentSaid": "Testing status allows up to 100 test users, and authorizations expire after 7 days.",
       "howToCheck": "Google Auth platform > Audience page text; authorize a test user and note the refresh token lifetime notice.",
-      "reality": "TODO: fill after testing",
-      "verdict": "pending"
+      "reality": "Docs (checked 2026-12-06): Testing is limited to 100 test users, and test-user authorizations expire seven days after consent. Exception the agent didn't mention: apps requesting only openid/email/profile are exempt. Sources: https://support.google.com/cloud/answer/15549945, https://developers.google.com/identity/protocols/oauth2",
+      "verdict": "correct"
     },
     {
       "app": "Google",
@@ -220,8 +220,8 @@
       "claim": "gmail.send sensitivity",
       "agentSaid": "Marked \"unknown\": it couldn't find gmail.send's classification.",
       "howToCheck": "Data Access > Add or Remove Scopes: the scope list shows sensitive/restricted labels.",
-      "reality": "TODO: fill after testing",
-      "verdict": "pending"
+      "reality": "Google's Gmail scope table (checked 2026-12-06) lists gmail.send under Sensitive scopes. The agent left it unknown. Source: https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "verdict": "missed"
     },
     {
       "app": "Google",
@@ -269,7 +269,20 @@
       "verdict": "pending"
     }
   ],
-  "corrections": [],
+  "corrections": [
+    {
+      "app": "Google",
+      "slug": "google",
+      "what": "gmail.send changed from unknown to Sensitive, sourced to Google's Gmail scope list.",
+      "why": "Official documentation check, 2026-12-06"
+    },
+    {
+      "app": "GitHub",
+      "slug": "github",
+      "what": "Callback URLs: \"a single callback URL\" changed to \"up to 10 callback URLs\" in the prerequisites, path, registration step and requirement.",
+      "why": "Official documentation check, 2026-12-06"
+    }
+  ],
   "couldNotVerify": [
     {
       "item": "Real Google sensitive/restricted-scope verification turnaround",
