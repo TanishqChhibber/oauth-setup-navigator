@@ -2,7 +2,7 @@
 
 Look up any app and find out how hard it is to get your own OAuth app for it set up and approved: your active effort, the time you'll wait on the provider, what's required, what blocks people, and which steps an agent can do for you. Apps outside the library are researched live by an agent, which streams its progress and produces a shareable guide in about 80 seconds.
 
-**Live demo:** `TODO: add Vercel URL` · **Screenshot:** `TODO: add screenshot`
+**Live demo:** https://oauth-setup-navigator.vercel.app · **Screenshot:** `TODO: add screenshot`
 
 On the live demo, try a library guide (`/guides/google`, `/guides/slack`, `/guides/github`, `/guides/linkedin`), an agent-generated one (`/guides/zoom`, `/guides/hubspot`, `/guides/calendly`), or type an unfamiliar app on the home page and watch it being researched.
 

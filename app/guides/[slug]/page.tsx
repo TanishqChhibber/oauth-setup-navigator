@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const { slug } = await params;
   const guide = await getSeedGuide(slug);
   // Generated guides are read at request time; keep their metadata static (from the slug).
-  if (!guide) return { title: `${slug} OAuth app setup · OAuth Setup Navigator` };
+  if (!guide) return { title: `${slug.charAt(0).toUpperCase() + slug.slice(1)} OAuth app setup · OAuth Setup Navigator` };
   return {
     title: `${guide.appName} OAuth app setup · OAuth Setup Navigator`,
     description: guide.summary.oneLiner,
